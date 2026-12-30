@@ -1,11 +1,15 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Benchmark: the workout log for lifters and the trainers who coach them</title>
-<meta name="description" content="Log every set in one tap, see records as they happen and coach every client from one screen. Runs in the cloud or on your gym's own server.">
-<meta name="theme-color" content="#0f1419">
+<meta name="description" content="Log every set in one tap, see records as they happen and coach every client from one screen. Runs in the cloud or on your gym’s own server.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Benchmark: the workout log for lifters and their trainers">
+<meta property="og:description" content="Log every set in one tap, see records as they happen and coach every client from one screen. Runs in the cloud or on your gym’s own server.">
+<meta property="og:url" content="https://vigantix.in/benchmark">
+<link rel="canonical" href="https://vigantix.in/benchmark">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script>
   (function () {
@@ -15,118 +19,52 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
+<link rel="stylesheet" href="../styles.css?v=3">
 <style>
-/* Same type, tokens and components as the Benchmark app (frontend/css/app.css). */
-@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
-@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
-@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url("fonts/barlow-latin-500-normal.woff2") format("woff2")}
-@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
-
-:root,:root[data-theme=dark]{
---bg:#0f1419;--bg-deep:#0a0e12;--bg-mid:#121820;--panel:#1a222c;--panel-2:#243040;
---line:rgba(232,238,244,.12);--line-strong:rgba(232,238,244,.22);--text:#e8eef4;--muted:#8b9aab;
---accent:#3d8bfd;--accent-ink:#f4f8ff;--accent-soft:rgba(61,139,253,.16);--ok:#3dd68c;--warn:#f0b429;--danger:#f07178;--pr:#f0b429;
---done-on-ink:#0a1210;--glow:rgba(61,139,253,.14);--paid:#a78bfa;
---ss-1:#2dd4bf;--ss-2:#f0b429;--ss-3:#f07178;--ss-4:#a78bfa;--ss-5:#5ec8e8;
---m0:#2a3542;--shadow:0 8px 24px rgba(0,0,0,.28);color-scheme:dark}
-:root[data-theme=light]{
---bg:#f3f5f7;--bg-deep:#e6eaef;--bg-mid:#edf0f4;--panel:#ffffff;--panel-2:#eef2f6;
---line:rgba(18,24,32,.1);--line-strong:rgba(18,24,32,.18);--text:#121820;--muted:#5a6a7a;
---accent:#2563eb;--accent-ink:#fff;--accent-soft:rgba(37,99,235,.12);--ok:#15803d;--warn:#b45309;--danger:#dc2626;--pr:#b45309;
---done-on-ink:#fff;--glow:rgba(37,99,235,.1);--paid:#7c3aed;
---ss-1:#0f766e;--ss-2:#b45309;--ss-3:#dc2626;--ss-4:#7c3aed;--ss-5:#0891b2;
---m0:#d5dde6;--shadow:0 8px 24px rgba(18,24,32,.08);color-scheme:light}
-/* The hero and coach bands stay in the app's dark slate in both themes. */
-.night{--n-bg:#0a0e12;--n-panel:#121820;--n-panel-2:#1a222c;--n-line:rgba(232,238,244,.12);--n-text:#e8eef4;--n-muted:#8b9aab;--n-accent:#3d8bfd;--n-paid:#a78bfa;
-  background:radial-gradient(900px 480px at 85% -5%,rgba(61,139,253,.16) 0%,transparent 55%),linear-gradient(160deg,#0f1419 0%,#0a0e12 60%,#121820 100%);color:var(--n-text)}
-:root{--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif}
-
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:radial-gradient(900px 480px at 85% -5%,var(--glow) 0%,transparent 55%),linear-gradient(160deg,var(--bg) 0%,var(--bg-deep) 55%,var(--bg-mid) 100%);background-color:var(--bg);color:var(--text);font:400 17px/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}button{font-family:inherit}
-h1,h2,h3,h4{font-family:var(--display);font-weight:700;letter-spacing:.01em;line-height:1.02;margin:0;text-wrap:balance}
-h1{font-size:clamp(44px,7.4vw,104px);line-height:.94;text-transform:uppercase}
-h1 span{display:block}
-h2{font-size:clamp(32px,4vw,54px);line-height:1}
-h3{font-size:22px;line-height:1.15}
-p{margin:0}
+/* Benchmark: slate room. Tokens and chrome come from styles.css; below are this page's app mockups and sections. */
+:root{--pr:#b45309;--done-on-ink:#fff;--paid:#566473;--ss-1:#0f766e;--ss-2:#b45309;--ss-3:#dc2626;--ss-4:#7c3aed;--ss-5:#0891b2;--m0:#d5dde6;--shadow:none}
+:root[data-theme=dark]{--pr:#f0b429;--done-on-ink:#0a1210;--paid:#9aa8b7;--ss-1:#2dd4bf;--ss-2:#f0b429;--ss-3:#f07178;--ss-4:#a78bfa;--ss-5:#5ec8e8;--m0:#2a3542}
+/* the slate bands keep one look in both themes */
+.gym{--n-panel:#101820;--n-panel-2:#1a2530;--n-line:rgba(232,238,244,.14);--n-text:#e8eef4;--n-muted:#aebccb;--n-accent:#7db1ff;--paid:#aebccb}
 code{font:600 .9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(64px,8vw,112px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:48px}
-.eyebrow{font:600 15px/1 var(--display);letter-spacing:.04em;color:var(--accent);margin-bottom:12px;text-transform:uppercase;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.night .eyebrow{color:var(--n-accent)}
-.lede{font-size:18px;color:var(--muted);max-width:56ch}
-.night .lede{color:var(--n-muted)}
-.head .lede{justify-self:end}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.muted{color:var(--muted)}.small{font-size:14px}
-.samp{color:var(--muted);font-size:13px;margin-top:16px}
-
-/* buttons: same shape as the app's */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:8px;font:700 18px/1 var(--display);letter-spacing:.02em;text-decoration:none;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;transition:transform .08s,background-color .15s,border-color .15s;white-space:nowrap}
-.btn:hover{border-color:var(--muted)}.btn:active{transform:scale(.97)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{border-color:var(--text)}
-.night .btn.primary{background:var(--n-accent);border-color:var(--n-accent);color:#f4f8ff}.night .btn.primary:hover{border-color:#fff}
-.night .btn.ghost{background:transparent;border-color:rgba(232,238,244,.28);color:var(--n-text)}.night .btn.ghost:hover{border-color:var(--n-text)}
+.samp{color:var(--muted);font-size:14px;margin-top:16px}
 
 /* paid add-on marker, used on every AI feature */
-.paid{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--paid) 55%,transparent);background:color-mix(in srgb,var(--paid) 14%,transparent);color:var(--paid);font:700 12.5px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;vertical-align:middle}
-.paid svg{flex:none}
-.night .paid{--paid:var(--n-paid)}
-.paidnote{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--paid) 40%,transparent);background:color-mix(in srgb,var(--paid) 9%,transparent);font-size:15.5px}
-.night .paidnote{--paid:var(--n-paid);color:var(--n-muted)}
-.paidnote b{color:inherit}.night .paidnote b{color:var(--n-text)}
-.paidnote svg{color:var(--paid);flex:none;margin-top:2px}
+.paid{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--paid) 50%,transparent);color:var(--paid);font:600 14px/1 var(--display);white-space:nowrap;vertical-align:middle}
+.paid svg{display:none}
+.paidnote{padding:16px 0;border-block:1px solid var(--n-line);font-size:16px;color:var(--n-muted)}
+.paidnote svg{display:none}
+.paidnote b{color:var(--n-text)}
+.aihead{margin-bottom:16px}
 
-/* Vigantix parent bar: Benchmark is one of the company's products */
-.vx{background:#0b1120;color:#9aa8c0;padding-inline:max(5vw,16px);border-bottom:1px solid rgba(232,238,246,.1);font:600 14px/1 var(--display);letter-spacing:.02em}
-.vxin{display:flex;align-items:center;gap:10px;min-height:38px}
-.vx a{color:inherit;text-decoration:none}.vx a:hover{color:#e8eef6}
-.vx .vxm{color:#e8eef6;font-weight:700;letter-spacing:.01em}
-.vx .vxs{opacity:.5}
-.vx .vxm{display:inline-flex;align-items:center;gap:6px}.vxi{height:14px;width:auto;display:block}.vxi-l{display:none}
-:root[data-theme=light] .vxi-l{display:block}:root[data-theme=light] .vxi-d{display:none}
-.vx .vxr{margin-left:auto}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:30;background:rgba(10,14,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#e8eef4;border-bottom:1px solid rgba(232,238,244,.1);padding-inline:max(5vw,16px)}
-.navin{display:flex;align-items:center;gap:20px;min-height:68px}
-.logo{display:flex;align-items:center;gap:10px;font:700 26px/1 var(--display);letter-spacing:.01em;text-decoration:none;white-space:nowrap;color:inherit}
-.logo em{font-style:normal;color:#3d8bfd}
-.logo img{width:32px;height:32px;display:block}
-.psw{display:inline-flex;padding:3px;border-radius:8px;border:1px solid rgba(232,238,244,.16);flex:none}
-.psw a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:6px;text-decoration:none;font:600 16px/1 var(--display);letter-spacing:.02em;color:#8b9aab;white-space:nowrap}
-.psw a:hover{color:#fff}
-body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{background:rgba(61,139,253,.2);color:#fff}
-.links{display:flex;gap:24px;margin-left:auto;font:600 17px/1 var(--display);letter-spacing:.02em;align-items:center}
-.links a{text-decoration:none;color:#8b9aab;display:inline-flex;align-items:center;gap:7px}.links a:hover{color:#fff}
-.links .paid{--paid:#a78bfa;font-size:11px;padding:2px 7px 2px 5px}
-.tog{width:44px;height:44px;flex:none;border-radius:8px;border:1px solid rgba(232,238,244,.16);background:transparent;color:#e8eef4;display:grid;place-items:center;cursor:pointer}
-.tog:hover{border-color:#8b9aab}
-.tog .moon{display:none}:root[data-theme=light] .tog .sun{display:none}:root[data-theme=light] .tog .moon{display:block}
-.nav .btn{min-height:44px;padding:0 18px;font-size:17px;background:#3d8bfd;border-color:#3d8bfd;color:#f4f8ff}
+/* lifter / trainer switch */
+.psw{display:inline-flex;padding:3px;border-radius:8px;border:1px solid var(--line-strong);flex:none;margin-left:12px}
+.psw a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:5px;text-decoration:none;font:600 17px/1 var(--display);color:var(--muted);white-space:nowrap}
+.psw a:hover{color:var(--text)}
+body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{background:var(--text);color:var(--bg)}
+.links a{display:inline-flex;align-items:center;gap:8px}
 
 /* hero */
 .hero{overflow:hidden}
-.htop{padding:clamp(48px,6vw,88px) max(5vw,16px) 0}
-.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:32px}
-.plat{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;list-style:none;font:600 16px/1.2 var(--display);letter-spacing:.02em;color:var(--n-muted)}
-.plat li{display:flex;align-items:center;gap:7px;white-space:nowrap}.plat svg{color:#3dd68c}
-.ctas{display:flex;flex-wrap:wrap;gap:12px}
-.stagebg{position:relative;margin-top:clamp(40px,5vw,72px);padding-inline:max(5vw,16px)}
-.stagebg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(232,238,244,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(232,238,244,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
-.stagebg::after{content:"";position:absolute;left:50%;top:25%;width:min(1100px,120%);height:90%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(61,139,253,.22),transparent);pointer-events:none}
-.stage{position:relative;z-index:1;max-width:1240px;margin:0 auto;height:clamp(460px,46vw,640px)}
-.dev{position:absolute;background:#05080b;box-shadow:0 50px 90px -30px rgba(0,0,0,.7),inset 0 0 0 1.5px rgba(255,255,255,.1)}
+.htop{padding:clamp(48px,5vw,72px) var(--edge) 0}
+#trainers .hrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+#lifters{display:grid;grid-template-columns:minmax(0,1fr) 620px;padding-inline:var(--edge)}
+#lifters .htop{align-self:center;padding:64px 0}
+#lifters h1{font-size:clamp(48px,6.2vw,92px);margin-bottom:24px}
+#lifters .stagebg{margin-top:56px}
+#trainers h1{margin-bottom:28px}
+h1 span{display:block}
+.stagebg{padding-inline:var(--edge);margin-top:48px}
+#lifters .stagebg{padding:0}
+.stage{position:relative;max-width:1312px;margin:0 auto;height:clamp(460px,46vw,640px)}
+.solo{height:600px}
+.dev{position:absolute;background:#05080b;box-shadow:0 24px 48px -20px rgba(8,14,28,.5)}
 .pho{--pw:clamp(272px,24vw,304px);width:var(--pw);aspect-ratio:9/19.5;border-radius:46px;padding:10px;z-index:2}
 .tab{aspect-ratio:4/3;border-radius:30px;padding:13px;container-type:inline-size}
 .scr{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-size:13px;line-height:1.4}
 .pho .scr{border-radius:37px;display:flex;flex-direction:column}.tab .scr{border-radius:18px}
-.solo .pho{left:calc(50% - var(--pw)/2)}
+.solo .pho{left:12px;top:0}
 .duo .tab{left:0;top:72px;width:76%}.duo .pho{right:2%;top:24px}
 
 /* ---- app components, scaled for the device screens ---- */
@@ -232,7 +170,7 @@ body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{b
 .draft .mbtn{margin-left:auto;background:transparent;border-color:var(--accent);color:var(--accent)}
 
 /* floating cards beside the hero phone */
-.fcard{position:absolute;z-index:3;width:276px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 30px 60px -24px rgba(0,0,0,.6)}
+.fcard{position:absolute;z-index:3;width:272px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 16px 32px -16px rgba(0,0,0,.4)}
 .fcard .h{display:flex;align-items:center;gap:8px;font:600 14px/1 var(--display);letter-spacing:.02em;justify-content:space-between}
 .fcard .h>span{display:flex;align-items:center;gap:6px}
 .fcard b{display:block;font:700 20px/1.1 var(--display);margin:10px 0 6px}
@@ -240,25 +178,18 @@ body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{b
 .fcard .acts{display:flex;gap:8px;margin-top:12px}
 .fcard button{flex:1;min-height:36px;border-radius:8px;font:600 15px/1 var(--display);cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
 .fcard button.y{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.fcard.ai{border-left:4px solid var(--accent)}
+
 .fcard.ai .h>span{color:var(--accent)}
 .fcard.rec .h>span{color:var(--pr)}
-.fc1{left:calc(50% + var(--pw,300px)/2 + 32px);top:56px}
-.fc2{right:calc(50% + var(--pw,300px)/2 + 32px);top:300px;width:240px}
-.solo{--pw:clamp(272px,24vw,304px)}
-
-/* numbers */
-.nums{padding-inline:max(5vw,16px)}
-.ngrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px;padding-block:40px;border-bottom:1px solid var(--line)}
-.ngrid b{display:block;font:700 clamp(32px,3.2vw,46px)/1 var(--display)}
-.ngrid span{display:block;color:var(--muted);font-size:15px;margin-top:6px}
+.fc1{left:348px;top:72px}
+.fc2{left:348px;top:336px}
 
 /* logging anatomy */
 .anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:32px 56px;align-items:center}
 .calls{list-style:none;margin:0;padding:0;display:grid;gap:30px}
 .calls li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:start}
 .calls b{display:block;font:700 21px/1.1 var(--display);margin-bottom:4px}.calls p{color:var(--muted);font-size:15.5px}
-.mk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 16px/1 var(--display);font-style:normal}
+.mk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--text);color:var(--bg);font:600 17px/1 var(--display);font-style:normal}
 .big{--pad:18px;position:relative;font-size:15px}
 .big.exc{padding:var(--pad);border-radius:16px}
 .big .exh{padding-bottom:12px;margin-bottom:12px}
@@ -279,11 +210,11 @@ body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{b
 .big .cset{min-height:52px;font-size:21px;margin-top:12px}
 .big .hint{font-size:12px;color:var(--muted);font-weight:600;margin:-4px 0 10px}
 .pinw{position:relative}
-.pin{position:absolute;top:50%;left:calc(-1*var(--pad) - 15px);transform:translateY(-50%);width:26px;height:26px;font-size:14px;box-shadow:0 0 0 4px var(--bg);z-index:1}
+.pin{position:absolute;top:50%;left:calc(-1*var(--pad) - 15px);transform:translateY(-50%);width:26px;height:26px;font-size:14px;box-shadow:0 0 0 4px var(--bg);z-index:1;line-height:26px}
 .pin.r{left:auto;right:calc(-1*var(--pad) - 15px)}
-.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:80px}
-.specs div{background:var(--bg);padding:24px}
-.specs svg{color:var(--accent);display:block;margin-bottom:12px}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 48px;margin-top:88px;padding-top:40px;border-top:1px solid var(--line)}
+
+.specs svg{color:var(--muted);display:block;margin-bottom:12px}
 .specs b{display:block;font:700 20px/1.1 var(--display)}.specs p{color:var(--muted);font-size:15px;margin-top:6px}
 
 /* panels */
@@ -294,13 +225,12 @@ body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{b
 .fig{position:relative;min-height:320px;margin-top:16px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font:600 13px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .plq{display:grid;gap:16px;align-content:start}
-.pq{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center}
-.md{width:48px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--pr) 16%,var(--panel));color:var(--pr);display:grid;place-items:center}
+.pq{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;align-items:center}
+.md{width:40px;height:40px;color:var(--pr);display:grid;place-items:center}
 .pq span{display:block;color:var(--muted);font-size:14.5px}
 .pq b{display:block;font:700 30px/1.1 var(--display);margin:2px 0}
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px;margin:36px 0 0;padding:0;list-style:none}
-.rules li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;color:var(--muted)}
-.rules li::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--pr);margin-top:9px}
+.rules li{padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
 
 /* progress */
 .mm{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 56px;align-items:center}
@@ -341,50 +271,49 @@ body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{b
 .cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px 72px;align-items:start}
 .cgrid .lede{margin:18px 0 24px}
 .caps{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:20px}
-.caps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px}
-.ci{width:44px;height:44px;border-radius:10px;background:rgba(61,139,253,.16);color:#3d8bfd;display:grid;place-items:center}
+.caps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:16px}
+.ci{color:var(--n-muted);padding-top:2px}
 .caps b{display:block;font:700 20px/1.1 var(--display);color:#fff;margin-bottom:2px}.caps p span{display:block;color:var(--n-muted);font-size:15px}
-.ncard{background:var(--n-panel);border:1px solid var(--n-line);border-left:4px solid var(--n-accent);border-radius:12px;overflow:hidden}
+.ncard{background:var(--n-panel);border:1px solid var(--n-line);border-radius:16px;overflow:hidden}
 .nch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--n-line)}
 .nch h3{display:flex;align-items:center;gap:8px;font-size:22px}
-.nch h3 svg{color:var(--n-accent)}
+.nch h3 svg{display:none}
 .nch small{display:block;color:var(--n-muted);font-size:13px;margin-top:3px}
 .msgs{padding:18px;display:flex;flex-direction:column;gap:10px;max-height:540px;overflow-y:auto}
 .cm{max-width:85%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.45}
 .cm.u{align-self:flex-end;background:rgba(61,139,253,.16);border:1px solid rgba(61,139,253,.4);border-bottom-right-radius:4px}
 .cm.a{align-self:flex-start;background:var(--n-panel-2);border:1px solid var(--n-line);border-bottom-left-radius:4px}
-.cm.wait{color:var(--n-muted);font-style:italic}
+.cm.wait{color:var(--n-muted);}
 .plan{margin-top:10px}
 .plan div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--n-line)}
 .plan .d{font:700 16px/1.3 var(--display);color:var(--n-accent)}
 .plan b{display:block;font:700 17px/1.2 var(--display);color:#fff}.plan span{display:block;color:var(--n-muted);font-size:14px}
 .cm button,.cprompts button{min-height:38px;padding:0 14px;border-radius:8px;font:600 15px/1 var(--display);letter-spacing:.01em;cursor:pointer}
-.cm button{margin-top:10px;border:1px solid #3d8bfd;background:#3d8bfd;color:#f4f8ff}
-.cm button:disabled{background:transparent;color:#3d8bfd;cursor:default}
+.cm button{margin-top:10px;border:1px solid;background:#e8eef4;border-color:#e8eef4;color:#101820}
+.cm button:disabled{background:transparent;color:var(--n-accent);cursor:default}
 .cprompts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px;border-top:1px solid var(--n-line)}
 .cprompts>span{width:100%;font-size:13px;color:var(--n-muted);font-weight:600}
 .cprompts button{border:1px solid var(--n-line);background:var(--n-panel-2);color:var(--n-text)}
 .cprompts button:hover{border-color:var(--n-muted)}
 .cfoot{padding:10px 18px 14px;font-size:12.5px;color:var(--n-muted);border-top:1px solid var(--n-line)}
 .guard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:56px;padding-top:32px;border-top:1px solid var(--n-line)}
-.guard b{display:block;font:700 18px/1.15 var(--display);color:#fff;margin-bottom:4px}.guard p{color:var(--n-muted);font-size:14.5px}
-.guard svg{color:var(--n-accent);margin-bottom:8px;display:block}
+.guard b{display:block;font:600 20px/1.15 var(--display);color:#fff;margin-bottom:4px}.guard p{color:var(--n-muted);font-size:15px}
+.guard svg{display:none}
 
 /* trainers */
-.alt{background:var(--panel);border-block:1px solid var(--line)}
-.alt .specs div,.alt .panel{background:var(--bg)}
+
 .lct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;align-items:center}
 .lct .lede{margin:18px 0 26px}
-.lcl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.lcl li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.lcl{list-style:none;margin:0;padding:0}
+.lcl li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line)}
 .lcl b{display:block;font:700 20px/1.1 var(--display)}.lcl p span{display:block;color:var(--muted);font-size:15px;margin-top:2px}
-.ti{width:44px;height:44px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
+.ti{display:block;height:24px;color:var(--muted)}
 .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px}
-.trust svg{color:var(--accent);display:block;margin-bottom:10px}
+.trust svg{color:var(--muted);display:block;margin-bottom:12px}
 .trust b{display:block;font:700 20px/1.1 var(--display);margin-bottom:4px}.trust p{color:var(--muted);font-size:15px}
-.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-.flow li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
-.flow li:not(:last-child)::after{content:"";position:absolute;top:43px;right:-17px;width:18px;height:2px;background:var(--accent)}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px}
+.flow li{padding-top:20px;border-top:2px solid var(--text)}
+
 .flow b{display:block;font:700 21px/1.1 var(--display);margin:14px 0 4px}.flow p{color:var(--muted);font-size:15px}
 .flow em{font-style:normal;color:var(--muted);font-size:13px}
 .roster{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -441,14 +370,14 @@ pre .c{color:#8b9aab}
 .tcg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
 .qi{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 18px;border-bottom:1px solid var(--n-line);transition:opacity .3s}
 .qi:last-child{border-bottom:0}
-.qi .av{width:36px;height:36px;font-size:16px;background:rgba(61,139,253,.16);color:#3d8bfd}
+.qi .av{width:36px;height:36px;font-size:16px;background:rgba(61,139,253,.16);color:var(--n-accent)}
 .qi b{display:block;font:700 18px/1.15 var(--display);color:#fff}.qi small{display:block;color:var(--n-muted);font-size:12.5px;margin-top:2px}.qi p{color:var(--n-muted);font-size:14.5px;margin-top:4px}
 .qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:36px;align-items:center}
 .qa button{min-height:36px;padding:0 14px;border-radius:8px;font:600 15px/1 var(--display);cursor:pointer;border:1px solid var(--n-line);background:var(--n-panel-2);color:var(--n-text)}
-.qa button.y{background:#3d8bfd;border-color:#3d8bfd;color:#f4f8ff}
+.qa button.y{background:#e8eef4;border-color:#e8eef4;color:#101820}
 .qi.done{opacity:.6}
 .qdone{font:600 15px/1 var(--display);color:#3dd68c}
-.qn{min-width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:rgba(61,139,253,.16);color:#3d8bfd;font:700 18px/1 var(--display)}
+.qn{min-width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:rgba(61,139,253,.16);color:var(--n-accent);font:700 18px/1 var(--display)}
 .recap{padding:16px 18px}
 .recap .hl{font-weight:600;color:#fff;margin-bottom:8px}
 .recap h4{font:700 16px/1.1 var(--display);margin:12px 0 4px;color:#fff}
@@ -458,76 +387,50 @@ pre .c{color:#8b9aab}
 /* plans */
 .plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .pl{border:1px solid var(--line);border-radius:12px;padding:28px;background:var(--panel);display:flex;flex-direction:column;gap:14px}
-.pl.addon{border-color:color-mix(in srgb,var(--paid) 50%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--paid) 10%,var(--panel)),var(--panel) 50%)}
+.pl.addon{background:transparent}
 .pl h3{font-size:32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pl .tagl{font:600 16px/1.2 var(--display);color:var(--muted);letter-spacing:.02em}
 .pl ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
 .pl li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:15.5px}
-.pl li svg{margin-top:3px;color:var(--ok)}.pl.addon li svg{color:var(--paid)}
+.pl li svg{margin-top:3px;color:var(--ok)}.pl.addon li svg{color:var(--muted)}
 .pl li span{color:var(--muted)}.pl li b{font-weight:600;color:var(--text)}
 .pl .fine{font-size:13.5px;color:var(--muted);margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
 .later{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:16px 20px;border-radius:12px;border:1px dashed var(--line-strong);color:var(--muted);font-size:15px}
-.later b{font:700 16px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
-
-/* faq */
-.fqh{margin-bottom:32px}
-.fq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font:700 21px/1.15 var(--display);min-height:44px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font:500 26px/1 var(--body);color:var(--accent)}
-details[open] summary::after{content:"−"}
-details p{padding:0 0 20px;color:var(--muted);max-width:62ch}
-summary .paid{margin-left:auto}
-
-/* cta + footer */
-.ctag{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center}
-.cta h2{font-size:clamp(56px,8vw,120px);line-height:.92;text-transform:uppercase}
-.cta .lede{margin:20px 0 28px}
-.bigring{width:min(240px,60vw);aspect-ratio:1;margin-left:auto;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#3d8bfd 72%,rgba(61,139,253,.18) 0)}
-.bigring::before{content:"";position:absolute;inset:16px;border-radius:50%;background:#0d1218}
-.bigring b{position:relative;font:700 clamp(54px,6vw,76px)/1 var(--display);color:#fff}
-footer{background:#0a0e12;color:#8b9aab;padding:48px max(5vw,16px) 32px;border-top:1px solid rgba(232,238,244,.1)}
-.fg{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
-.fg p{margin-top:12px;max-width:36ch;font-size:15px}
-.fg b{display:block;color:#fff;margin-bottom:8px;font:700 17px/1 var(--display);letter-spacing:.02em}
-.fg div>a:not(.logo){display:block;text-decoration:none;padding:5px 0;font-size:15px}
-.fg a:hover{color:#fff}.fg .logo{color:#e8eef4}
-.fb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid rgba(232,238,244,.1);font-size:13.5px}
+.later b{font:700 16px/1 var(--display);color:var(--text)}
 
 /* personas */
 body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{display:none!important}
 
+/* rest ring in the closing band */
+.ctag{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center}
+.bigring{width:min(240px,60vw);aspect-ratio:1;margin-left:auto;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#3d8bfd 72%,rgba(61,139,253,.22) 0)}
+.bigring::before{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--room)}
+.bigring b{position:relative;font:600 76px/1 var(--display)}
+
 /* responsive */
-@media(max-width:1180px){.links{display:none}.tog{margin-left:auto}.fc2{display:none}}
+@media(max-width:1280px){
+#lifters{grid-template-columns:minmax(0,1fr) 304px;gap:48px}#lifters .solo .pho{left:0}.fcard{display:none}}
 @media(max-width:1000px){
-.hrow,.cgrid,.recg,.trg,.ctag,.mm,.lct,.tcg,.plans,.gstrip{grid-template-columns:minmax(0,1fr)}
+#trainers .hrow,.cgrid,.recg,.trg,.ctag,.mm,.lct,.tcg,.plans,.gstrip{grid-template-columns:minmax(0,1fr)}
 .anat{grid-template-columns:repeat(2,minmax(0,1fr))}
 .big{grid-column:1/-1;grid-row:1;width:100%;max-width:520px;justify-self:center}
-.ngrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .specs,.trust,.guard{grid-template-columns:repeat(2,minmax(0,1fr))}
 .plq{grid-template-columns:repeat(3,minmax(0,1fr))}
-.flow{grid-template-columns:minmax(0,1fr);gap:12px}
-.flow li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 16px;padding:18px}
-.flow li .ti{grid-row:span 2}.flow b{margin:0 0 2px}.flow li::after{display:none}
+.flow{grid-template-columns:repeat(2,minmax(0,1fr))}
 .r3{grid-template-columns:minmax(0,1fr)}
-.fg{grid-template-columns:repeat(3,minmax(0,1fr))}.fg>div:first-child{grid-column:1/-1}
-.bigring{margin:0}}
-@media(max-width:900px){.fc1{display:none}}
+.bigring{display:none}}
 @media(max-width:760px){
-.head{grid-template-columns:minmax(0,1fr)}.head .lede{justify-self:start}
+#lifters{grid-template-columns:minmax(0,1fr);gap:0}#lifters .htop{padding:48px 0 0}#lifters .stagebg{margin-top:40px}
+#lifters .solo .pho{left:calc(50% - 140px)}
 .duo .tab{width:86%;top:60px}.duo .pho{right:0;--pw:250px}
-.m3,.tf,.dep,.fq,.rules,.plq{grid-template-columns:minmax(0,1fr)}}
+.m3,.tf,.dep,.rules,.plq{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
-.nav .btn,.plat{display:none}.psw a{padding:0 10px;font-size:15px}.psw .hm{display:none}.logo span{display:none}
+.psw{margin-left:0}.psw a{padding:0 9px;font-size:16px;text-transform:capitalize}.psw .hm,.nav .sep,.app span{display:none}
 .stage{height:600px}
 .solo .pho,.duo .pho{--pw:280px;left:calc(50% - 140px);right:auto;top:0}
 .duo .tab{display:none}
-.anat{grid-template-columns:minmax(0,1fr)}.big{--pad:14px}
-.ngrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.specs,.trust,.guard{grid-template-columns:minmax(0,1fr)}
+.anat,.flow,.specs,.trust,.guard{grid-template-columns:minmax(0,1fr)}.big{--pad:14px}
 .ml{grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;padding:8px 6px}
-.fg{grid-template-columns:repeat(2,minmax(0,1fr))}
 .msgs{max-height:none}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.seg button{padding:0 6px}
 .panel,.pl{padding:20px}
@@ -535,40 +438,6 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 .rt2 td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:4px 16px;border:0;white-space:normal}
 .rt2 td::before{content:attr(data-l);font:600 13px var(--display);color:var(--muted)}.rt2 .n{text-align:left}
 .roles div{grid-template-columns:minmax(0,1fr);gap:2px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-
-/* ---- Light mode: the bands that were always dark now follow the theme ---- */
-:root[data-theme=light] .night{--n-bg:#f3f5f7;--n-panel:#ffffff;--n-panel-2:#eef2f6;--n-line:rgba(18,24,32,.1);--n-text:#121820;--n-muted:#5a6a7a;--n-accent:#2563eb;--n-paid:#7c3aed;
-  background:radial-gradient(900px 480px at 85% -5%,rgba(37,99,235,.1) 0%,transparent 55%),linear-gradient(160deg,#f3f5f7 0%,#e6eaef 60%,#edf0f4 100%)}
-:root[data-theme=light] .night .btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
-:root[data-theme=light] .night .btn.primary:hover{border-color:#121820}
-:root[data-theme=light] .night .btn.ghost{border-color:rgba(18,24,32,.25)}
-:root[data-theme=light] .nav{background:rgba(243,245,247,.92);color:#121820;border-bottom-color:rgba(18,24,32,.1)}
-:root[data-theme=light] .logo em{color:#2563eb}
-:root[data-theme=light] .psw,:root[data-theme=light] .tog{border-color:rgba(18,24,32,.16)}
-:root[data-theme=light] .psw a,:root[data-theme=light] .links a{color:#5a6a7a}
-:root[data-theme=light] .psw a:hover,:root[data-theme=light] .links a:hover{color:#121820}
-:root[data-theme=light] body[data-v=l] .psw a[href="#lifters"],:root[data-theme=light] body[data-v=t] .psw a[href="#trainers"]{background:rgba(37,99,235,.12);color:#121820}
-:root[data-theme=light] .links .paid{--paid:#7c3aed}
-:root[data-theme=light] .tog{color:#121820}
-:root[data-theme=light] .tog:hover{border-color:#5a6a7a}
-:root[data-theme=light] .nav .btn{background:#2563eb;border-color:#2563eb;color:#fff}
-:root[data-theme=light] .plat svg,:root[data-theme=light] .qdone{color:#15803d}
-:root[data-theme=light] .stagebg::before{background-image:linear-gradient(rgba(18,24,32,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(18,24,32,.06) 1px,transparent 1px)}
-:root[data-theme=light] .stagebg::after{background:radial-gradient(closest-side,rgba(37,99,235,.14),transparent)}
-:root[data-theme=light] .dev{box-shadow:0 40px 80px -30px rgba(18,24,32,.35),inset 0 0 0 1.5px rgba(255,255,255,.1)}
-:root[data-theme=light] .caps b,:root[data-theme=light] .plan b,:root[data-theme=light] .guard b,:root[data-theme=light] .qi b,
-:root[data-theme=light] .recap .hl,:root[data-theme=light] .recap h4,:root[data-theme=light] .bigring b{color:#121820}
-:root[data-theme=light] .ci,:root[data-theme=light] .qi .av,:root[data-theme=light] .qn{background:rgba(37,99,235,.12);color:#2563eb}
-:root[data-theme=light] .cm button,:root[data-theme=light] .qa button.y{background:#2563eb;border-color:#2563eb;color:#fff}
-:root[data-theme=light] .cm button:disabled{background:transparent;color:#2563eb}
-:root[data-theme=light] .bigring{background:conic-gradient(#2563eb 72%,rgba(37,99,235,.15) 0)}
-:root[data-theme=light] .bigring::before{background:#f3f5f7}
-:root[data-theme=light] footer{background:#e6eaef;color:#5a6a7a;border-top-color:rgba(18,24,32,.1)}
-:root[data-theme=light] .fg b,:root[data-theme=light] .fg .logo,:root[data-theme=light] .fg a:hover{color:#121820}
-:root[data-theme=light] .fb{border-top-color:rgba(18,24,32,.1)}
-:root[data-theme=light] .vx{background:#e6eaef;color:#5a6a7a;border-bottom-color:rgba(18,24,32,.08)}
-:root[data-theme=light] .vx a:hover,:root[data-theme=light] .vx .vxm{color:#121820}
 </style>
 </head>
 <body data-v="l">
@@ -609,27 +478,23 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </svg>
 
-<div class="vx">
-  <div class="wrap vxin">
-    <a class="vxm" href="../index.html"><img class="vxi vxi-d" src="../brand/vigantix-mark-dark.png?v=2" alt="" width="516" height="291"><img class="vxi vxi-l" src="../brand/vigantix-mark.png?v=2" alt="" width="516" height="291">Vigantix</a><span class="vxs">/</span><a href="../index.html#products">Products</a><span class="vxs">/</span><span>Benchmark</span>
-    <a class="vxr" href="../index.html#products">All products</a>
-  </div>
-</div>
-
-<nav class="nav" aria-label="Main">
-  <div class="wrap navin">
-    <a class="logo" href="#"><img src="icon.svg" alt="" width="32" height="32"><span>Bench<em>mark</em></span></a>
-    <div class="psw" role="group" aria-label="Choose who it's for"><a href="#lifters"><span class="hm">For&nbsp;</span>lifters</a><a href="#trainers"><span class="hm">For&nbsp;</span>trainers</a></div>
-    <div class="links onl"><a href="#l-logging">Logging</a><a href="#l-records">Records</a><a href="#l-progress">Progress</a><a href="#l-coach">AI coach <span class="paid">Paid</span></a><a href="#plans">Plans</a></div>
-    <div class="links ont"><a href="#t-flow">How it works</a><a href="#t-clients">Clients</a><a href="#t-gym">Your gym</a><a href="#t-coach">AI coach <span class="paid">Paid</span></a><a href="#plans">Plans</a></div>
-    <button class="tog" id="tog" type="button" aria-label="Switch light or dark mode"><svg class="sun" width="19" height="19"><use href="#i-sun"/></svg><svg class="moon" width="19" height="19"><use href="#i-moon"/></svg></button>
-    <a class="btn" href="https://benchmark.vigantix.in">Open Benchmark</a>
-  </div>
-</nav>
+<header class="nav">
+  <a class="home" href="../index.html" aria-label="Vigantix home"><img class="logo-l" src="../brand/vigantix-mark.png?v=2" alt="" width="516" height="291"><img class="logo-d" src="../brand/vigantix-mark-dark.png?v=2" alt="" width="516" height="291"></a><span class="sep" aria-hidden="true">/</span>
+  <a class="app" href="#lifters" aria-label="Benchmark"><img src="icon.svg" alt="" width="32" height="32"><span>Benchmark</span></a>
+  <div class="psw" role="group" aria-label="Choose who it's for"><a href="#lifters"><span class="hm">For&nbsp;</span>lifters</a><a href="#trainers"><span class="hm">For&nbsp;</span>trainers</a></div>
+  <nav class="links onl" aria-label="For lifters"><a href="#l-logging">Logging</a><a href="#l-records">Records</a><a href="#l-progress">Progress</a><a href="#l-coach">AI coach (paid)</a><a href="#plans">Plans</a></nav>
+  <nav class="links ont" aria-label="For trainers"><a href="#t-flow">How it works</a><a href="#t-clients">Clients</a><a href="#t-gym">Your gym</a><a href="#t-coach">AI coach (paid)</a><a href="#plans">Plans</a></nav>
+  <button class="tog" id="tog" type="button" aria-label="Switch light or dark mode">
+    <svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+  <a class="btn primary" href="https://benchmark.vigantix.in">Open Benchmark</a>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+</header>
 
 <!-- ======================= LIFTERS ======================= -->
 <main id="vl">
-<header class="hero night" id="lifters">
+<header class="hero room gym" id="lifters">
   <div class="htop">
     <div class="wrap">
       <h1><span>Log every set.</span> <span>Beat your records.</span> <span>See what's working.</span></h1>
@@ -692,7 +557,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <section class="band" id="l-logging">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">Logging</div><h2>Made for the ninety seconds between sets</h2></div><p class="lede">One hand, tired thumbs, no patience. Following the plan takes one tap; changing it takes three or four. Every change is saved on the phone straight away.</p></div>
+    <div class="head"><div><h2>Made for the ninety seconds between sets</h2></div><p class="lede">One hand, tired thumbs, no patience. Following the plan takes one tap; changing it takes three or four. Every change is saved on the phone straight away.</p></div>
     <div class="anat">
       <ol class="calls">
         <li><i class="mk">1</i><div><b>Last time, right there</b><p>Your previous set sits above the steppers, with a Use button to copy it.</p></div></li>
@@ -731,7 +596,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <section class="band alt" id="l-records">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">Records</div><h2>Records the moment you rack the bar</h2></div><p class="lede">A set earns a badge the instant it beats your best from every earlier workout. There are three kinds and one set can win all three.</p></div>
+    <div class="head"><div><h2>Records the moment you rack the bar</h2></div><p class="lede">A set earns a badge the instant it beats your best from every earlier workout. There are three kinds and one set can win all three.</p></div>
     <div class="recg">
       <div class="panel">
         <div class="chd"><div><h3>Priya's heaviest bench: six records in twelve months</h3><p class="muted small">Heaviest weight, Bench Press (Barbell), by month</p></div><b class="bigv num">+15 kg</b></div>
@@ -754,7 +619,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <section class="band" id="l-progress">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">Progress</div><h2>See what the training is really doing</h2></div><p class="lede">Every workout gets a page, every exercise a history chart and your body a map of volume, recovery and the muscles you've left untrained.</p></div>
+    <div class="head"><div><h2>See what the training is really doing</h2></div><p class="lede">Every workout gets a page, every exercise a history chart and your body a map of volume, recovery and the muscles you've left untrained.</p></div>
     <div class="panel mm">
       <div class="mmt">
         <div class="seg" role="group" aria-label="Body map view"><button type="button" data-mode="vol" aria-pressed="true">Volume</button><button type="button" data-mode="rec" aria-pressed="false">Recovery</button><button type="button" data-mode="cold" aria-pressed="false">Untrained</button></div>
@@ -775,11 +640,11 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
   </div>
 </section>
 
-<section class="band night" id="l-coach">
+<section class="band room gym" id="l-coach">
   <div class="wrap">
     <div class="cgrid">
       <div>
-        <div class="eyebrow"><svg width="16" height="16"><use href="#i-bolt"/></svg>AI coach <span class="paid"><svg width="12" height="12"><use href="#i-bolt"/></svg>Paid add-on</span></div>
+        <div class="aihead"><span class="paid">Paid add-on</span></div>
         <h2>A coach that has read every set you've logged</h2>
         <p class="lede">Add the coach to your account and it turns your history into what to do next. You stay in charge: nothing changes until you start or apply a suggestion.</p>
         <div class="paidnote"><svg width="20" height="20"><use href="#i-bolt"/></svg><p><b>Not part of the base plan.</b> Logging, records, progress, routines and trainer features work without it. Everything in this section needs the Coach add-on.</p></div>
@@ -822,7 +687,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
   <div class="wrap">
     <div class="lct">
       <div>
-        <div class="eyebrow">Trainers</div>
+        
         <h2>Train with a coach, keep your data</h2>
         <p class="lede">Link your account to a personal trainer or your gym. They see what you log and send you routines. You can revoke their access at any time and keep every workout.</p>
         <a class="btn primary" href="#trainers">See it from the trainer's side</a>
@@ -863,7 +728,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <!-- ======================= TRAINERS ======================= -->
 <main id="vt">
-<header class="hero night" id="trainers">
+<header class="hero room gym" id="trainers">
   <div class="htop">
     <div class="wrap">
       <h1><span>Every client.</span> <span>Every set.</span> <span>One screen.</span></h1>
@@ -941,7 +806,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <section class="band" id="t-flow">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">How it works</div><h2>A session, start to finish</h2></div><p class="lede">From a new client walking in to reviewing their progress, the whole loop lives in one app.</p></div>
+    <div class="head"><div><h2>A session, start to finish</h2></div><p class="lede">From a new client walking in to reviewing their progress, the whole loop lives in one app.</p></div>
     <ol class="flow">
       <li><span class="ti"><svg width="22" height="22"><use href="#i-users"/></svg></span><b>Add the client</b><p>Name, units and notes on goals and injuries. No login needed.</p></li>
       <li><span class="ti"><svg width="22" height="22"><use href="#i-link"/></svg></span><b>Invite them</b><p>Optional. Send an invite link and they log on their own between sessions. <em>History stays put.</em></p></li>
@@ -954,7 +819,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <section class="band alt" id="t-clients">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">Clients</div><h2>Every client on one screen</h2></div><p class="lede">See who trained, who needs a check-in and who just set a record, then jump into their history. Every workout shows who logged it.</p></div>
+    <div class="head"><div><h2>Every client on one screen</h2></div><p class="lede">See who trained, who needs a check-in and who just set a record, then jump into their history. Every workout shows who logged it.</p></div>
     <div class="roster">
       <div class="rh"><b>All clients</b><div class="seg" id="rtabs" role="group" aria-label="Filter clients"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="mine" aria-pressed="false">Mine</button><button type="button" data-f="att" aria-pressed="false">Needs a check-in</button></div></div>
       <div class="rscroll"><table class="rt2"><thead><tr><th>Client</th><th>Account</th><th>Trainer</th><th>Last workout</th><th class="n">30 days</th><th>Status</th></tr></thead><tbody id="rbody"></tbody></table></div>
@@ -970,7 +835,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <section class="band" id="t-profile">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">Client profile</div><h2>Know every client inside out</h2></div><p class="lede">Notes, routines and every workout in one profile, for each trainer who works with them.</p></div>
+    <div class="head"><div><h2>Know every client inside out</h2></div><p class="lede">Notes, routines and every workout in one profile, for each trainer who works with them.</p></div>
     <div class="trg">
       <div class="prof" role="img" aria-label="Sample client profile">
         <div class="ph"><span class="av">P</span><div><div class="ey">Client</div><b>Priya S.</b><div class="tgs"><span class="bdg">Signed up</span><span class="bdg mut">Trains with Vikram and Asha</span></div></div></div>
@@ -994,7 +859,7 @@ body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{di
 
 <section class="band alt" id="t-gym">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">Your gym</div><h2>Run the whole gym on it</h2></div><p class="lede">Give the gym an account, add your trainers and members and decide who coaches whom. Run it in the cloud, or on a machine in the gym that needs no internet.</p></div>
+    <div class="head"><div><h2>Run the whole gym on it</h2></div><p class="lede">Give the gym an account, add your trainers and members and decide who coaches whom. Run it in the cloud, or on a machine in the gym that needs no internet.</p></div>
     <div class="gstrip">
       <div class="panel glink">
         <h3>One link for the whole gym</h3>
@@ -1040,9 +905,9 @@ git pull &amp;&amp; docker compose up -d --build  <span class="c"># update</span
   </div>
 </section>
 
-<section class="band night" id="t-coach">
+<section class="band room gym" id="t-coach">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow"><svg width="16" height="16"><use href="#i-bolt"/></svg>AI coach <span class="paid"><svg width="12" height="12"><use href="#i-bolt"/></svg>Paid add-on</span></div><h2>An AI coach for every client on your list</h2></div><p class="lede">With the Coach add-on, it reads each client's history and drafts what to do next. Nothing reaches a client until you approve it and you can edit it first.</p></div>
+    <div class="head"><div><div class="aihead"><span class="paid">Paid add-on</span></div><h2>An AI coach for every client on your list</h2></div><p class="lede">With the Coach add-on, it reads each client's history and drafts what to do next. Nothing reaches a client until you approve it and you can edit it first.</p></div>
     <div class="paidnote" style="margin-bottom:24px"><svg width="20" height="20"><use href="#i-bolt"/></svg><p><b>Not part of the base plan.</b> Clients, routines, sessions and gym accounts all work without it. The review queue, suggestions and recaps below need the Coach add-on.</p></div>
     <div class="tcg">
       <div class="ncard" aria-label="Sample coach suggestions waiting for review">
@@ -1090,7 +955,7 @@ git pull &amp;&amp; docker compose up -d --build  <span class="c"># update</span
 <!-- ======================= SHARED ======================= -->
 <section class="band alt" id="plans">
   <div class="wrap">
-    <div class="head"><div><div class="eyebrow">Plans</div><h2>What's in the base, what's in the add-on</h2></div><p class="lede">The base plan is the whole training log and everything trainers and gyms need. The AI coach is a separate paid add-on.</p></div>
+    <div class="head"><div><h2>What's in the base, what's in the add-on</h2></div><p class="lede">The base plan is the whole training log and everything trainers and gyms need. The AI coach is a separate paid add-on.</p></div>
     <div class="plans">
       <div class="pl">
         <h3>Benchmark</h3>
@@ -1125,7 +990,7 @@ git pull &amp;&amp; docker compose up -d --build  <span class="c"># update</span
   </div>
 </section>
 
-<section class="band night cta">
+<section class="band room gym cta">
   <div class="wrap ctag">
     <div>
       <h2 class="onl">Rest's over.</h2><h2 class="ont">Next client's up.</h2>
@@ -1139,31 +1004,21 @@ git pull &amp;&amp; docker compose up -d --build  <span class="c"># update</span
 </section>
 
 <footer>
-  <div class="wrap">
-    <div class="fg">
-      <div><a class="logo" href="#"><img src="icon.svg" alt="" width="32" height="32"><span>Bench<em>mark</em></span></a><p>The training log for lifters, with everything trainers and gyms need to coach them. A <a href="../index.html">Vigantix</a> product.</p></div>
-      <div><b>For lifters</b><a href="#l-logging">Logging</a><a href="#l-records">Records</a><a href="#l-progress">Progress</a><a href="#l-coach">AI coach (paid)</a></div>
-      <div><b>For trainers</b><a href="#t-flow">How it works</a><a href="#t-clients">Clients</a><a href="#t-gym">Your gym</a><a href="#t-coach">AI coach (paid)</a></div>
-      <div><b>More</b><a href="#plans">Plans</a><a href="#l-faq">Lifter questions</a><a href="#t-faq">Trainer questions</a><a href="https://benchmark.vigantix.in">Open Benchmark</a><a href="../index.html">Vigantix home</a></div>
-    </div>
-    <div class="fb"><span>© 2026 Vigantix</span><span>Names and numbers on this page are sample data.</span></div>
+  <div class="fg">
+    <div><a class="app" href="#lifters"><img src="icon.svg" alt="" width="32" height="32">Benchmark</a><p>The training log for lifters, with everything trainers and gyms need to coach them. A <a href="../index.html">Vigantix</a> product.</p></div>
+    <div><h3>For lifters</h3><ul><li><a href="#l-logging">Logging</a></li><li><a href="#l-records">Records</a></li><li><a href="#l-progress">Progress</a></li><li><a href="#l-coach">AI coach (paid)</a></li><li><a href="#l-faq">Questions</a></li></ul></div>
+    <div><h3>For trainers</h3><ul><li><a href="#t-flow">How it works</a></li><li><a href="#t-clients">Clients</a></li><li><a href="#t-gym">Your gym</a></li><li><a href="#t-coach">AI coach (paid)</a></li><li><a href="#t-faq">Questions</a></li></ul></div>
+    <div><h3>More</h3><ul><li><a href="#plans">Plans</a></li><li><a href="https://benchmark.vigantix.in">Open Benchmark</a></li><li><a href="../storix/index.html">Storix</a></li><li><a href="../index.html">Vigantix home</a></li></ul></div>
   </div>
+  <div class="fb"><span>© 2026 Vigantix</span><span>Names and numbers on this page are sample data.</span></div>
 </footer>
-
+<script src="../site.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const root = document.documentElement;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = v => String(Math.round(v * 10) / 10);
 const svgUse = (n, s = 12, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} width="${s}" height="${s}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-
-/* theme: same storage key as the app */
-$('tog').addEventListener('click', () => {
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('wl-theme', next); } catch (e) {}
-});
 
 /* ---------- hero phone: a working logger card ---------- */
 const PR_LABEL = { heaviest: 'Heaviest weight', e1rm: 'Best 1RM', set_volume: 'Best set volume' };
