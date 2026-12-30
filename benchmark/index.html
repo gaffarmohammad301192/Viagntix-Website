@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Benchmark: the workout log for lifters and the trainers who coach them</title>
+<meta name="description" content="Log every set in one tap, see records as they happen and coach every client from one screen. Runs in the cloud or on your gym's own server.">
+<meta name="theme-color" content="#0f1419">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("wl-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* Same type, tokens and components as the Benchmark app (frontend/css/app.css). */
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url("fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url("fonts/barlow-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url("fonts/barlow-latin-600-normal.woff2") format("woff2")}
+
+:root,:root[data-theme=dark]{
+--bg:#0f1419;--bg-deep:#0a0e12;--bg-mid:#121820;--panel:#1a222c;--panel-2:#243040;
+--line:rgba(232,238,244,.12);--line-strong:rgba(232,238,244,.22);--text:#e8eef4;--muted:#8b9aab;
+--accent:#3d8bfd;--accent-ink:#f4f8ff;--accent-soft:rgba(61,139,253,.16);--ok:#3dd68c;--warn:#f0b429;--danger:#f07178;--pr:#f0b429;
+--done-on-ink:#0a1210;--glow:rgba(61,139,253,.14);--paid:#a78bfa;
+--ss-1:#2dd4bf;--ss-2:#f0b429;--ss-3:#f07178;--ss-4:#a78bfa;--ss-5:#5ec8e8;
+--m0:#2a3542;--shadow:0 8px 24px rgba(0,0,0,.28);color-scheme:dark}
+:root[data-theme=light]{
+--bg:#f3f5f7;--bg-deep:#e6eaef;--bg-mid:#edf0f4;--panel:#ffffff;--panel-2:#eef2f6;
+--line:rgba(18,24,32,.1);--line-strong:rgba(18,24,32,.18);--text:#121820;--muted:#5a6a7a;
+--accent:#2563eb;--accent-ink:#fff;--accent-soft:rgba(37,99,235,.12);--ok:#15803d;--warn:#b45309;--danger:#dc2626;--pr:#b45309;
+--done-on-ink:#fff;--glow:rgba(37,99,235,.1);--paid:#7c3aed;
+--ss-1:#0f766e;--ss-2:#b45309;--ss-3:#dc2626;--ss-4:#7c3aed;--ss-5:#0891b2;
+--m0:#d5dde6;--shadow:0 8px 24px rgba(18,24,32,.08);color-scheme:light}
+/* The hero and coach bands stay in the app's dark slate in both themes. */
+.night{--n-bg:#0a0e12;--n-panel:#121820;--n-panel-2:#1a222c;--n-line:rgba(232,238,244,.12);--n-text:#e8eef4;--n-muted:#8b9aab;--n-accent:#3d8bfd;--n-paid:#a78bfa;
+  background:radial-gradient(900px 480px at 85% -5%,rgba(61,139,253,.16) 0%,transparent 55%),linear-gradient(160deg,#0f1419 0%,#0a0e12 60%,#121820 100%);color:var(--n-text)}
+:root{--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:radial-gradient(900px 480px at 85% -5%,var(--glow) 0%,transparent 55%),linear-gradient(160deg,var(--bg) 0%,var(--bg-deep) 55%,var(--bg-mid) 100%);background-color:var(--bg);color:var(--text);font:400 17px/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font-family:inherit}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;letter-spacing:.01em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7.4vw,104px);line-height:.94;text-transform:uppercase}
+h1 span{display:block}
+h2{font-size:clamp(32px,4vw,54px);line-height:1}
+h3{font-size:22px;line-height:1.15}
+p{margin:0}
+code{font:600 .9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(64px,8vw,112px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:48px}
+.eyebrow{font:600 15px/1 var(--display);letter-spacing:.04em;color:var(--accent);margin-bottom:12px;text-transform:uppercase;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.night .eyebrow{color:var(--n-accent)}
+.lede{font-size:18px;color:var(--muted);max-width:56ch}
+.night .lede{color:var(--n-muted)}
+.head .lede{justify-self:end}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--muted)}.small{font-size:14px}
+.samp{color:var(--muted);font-size:13px;margin-top:16px}
+
+/* buttons: same shape as the app's */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:8px;font:700 18px/1 var(--display);letter-spacing:.02em;text-decoration:none;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;transition:transform .08s,background-color .15s,border-color .15s;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{border-color:var(--text)}
+.night .btn.primary{background:var(--n-accent);border-color:var(--n-accent);color:#f4f8ff}.night .btn.primary:hover{border-color:#fff}
+.night .btn.ghost{background:transparent;border-color:rgba(232,238,244,.28);color:var(--n-text)}.night .btn.ghost:hover{border-color:var(--n-text)}
+
+/* paid add-on marker, used on every AI feature */
+.paid{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--paid) 55%,transparent);background:color-mix(in srgb,var(--paid) 14%,transparent);color:var(--paid);font:700 12.5px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;vertical-align:middle}
+.paid svg{flex:none}
+.night .paid{--paid:var(--n-paid)}
+.paidnote{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--paid) 40%,transparent);background:color-mix(in srgb,var(--paid) 9%,transparent);font-size:15.5px}
+.night .paidnote{--paid:var(--n-paid);color:var(--n-muted)}
+.paidnote b{color:inherit}.night .paidnote b{color:var(--n-text)}
+.paidnote svg{color:var(--paid);flex:none;margin-top:2px}
+
+/* Vigantix parent bar: Benchmark is one of the company's products */
+.vx{background:#0b1120;color:#9aa8c0;padding-inline:max(5vw,16px);border-bottom:1px solid rgba(232,238,246,.1);font:600 14px/1 var(--display);letter-spacing:.02em}
+.vxin{display:flex;align-items:center;gap:10px;min-height:38px}
+.vx a{color:inherit;text-decoration:none}.vx a:hover{color:#e8eef6}
+.vx .vxm{color:#e8eef6;font-weight:700;letter-spacing:.01em}
+.vx .vxs{opacity:.5}
+.vx .vxm{display:inline-flex;align-items:center;gap:6px}.vxi{height:14px;width:auto;display:block}.vxi-l{display:none}
+:root[data-theme=light] .vxi-l{display:block}:root[data-theme=light] .vxi-d{display:none}
+.vx .vxr{margin-left:auto}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:30;background:rgba(10,14,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#e8eef4;border-bottom:1px solid rgba(232,238,244,.1);padding-inline:max(5vw,16px)}
+.navin{display:flex;align-items:center;gap:20px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:700 26px/1 var(--display);letter-spacing:.01em;text-decoration:none;white-space:nowrap;color:inherit}
+.logo em{font-style:normal;color:#3d8bfd}
+.logo img{width:32px;height:32px;display:block}
+.psw{display:inline-flex;padding:3px;border-radius:8px;border:1px solid rgba(232,238,244,.16);flex:none}
+.psw a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:6px;text-decoration:none;font:600 16px/1 var(--display);letter-spacing:.02em;color:#8b9aab;white-space:nowrap}
+.psw a:hover{color:#fff}
+body[data-v=l] .psw a[href="#lifters"],body[data-v=t] .psw a[href="#trainers"]{background:rgba(61,139,253,.2);color:#fff}
+.links{display:flex;gap:24px;margin-left:auto;font:600 17px/1 var(--display);letter-spacing:.02em;align-items:center}
+.links a{text-decoration:none;color:#8b9aab;display:inline-flex;align-items:center;gap:7px}.links a:hover{color:#fff}
+.links .paid{--paid:#a78bfa;font-size:11px;padding:2px 7px 2px 5px}
+.tog{width:44px;height:44px;flex:none;border-radius:8px;border:1px solid rgba(232,238,244,.16);background:transparent;color:#e8eef4;display:grid;place-items:center;cursor:pointer}
+.tog:hover{border-color:#8b9aab}
+.tog .moon{display:none}:root[data-theme=light] .tog .sun{display:none}:root[data-theme=light] .tog .moon{display:block}
+.nav .btn{min-height:44px;padding:0 18px;font-size:17px;background:#3d8bfd;border-color:#3d8bfd;color:#f4f8ff}
+
+/* hero */
+.hero{overflow:hidden}
+.htop{padding:clamp(48px,6vw,88px) max(5vw,16px) 0}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:32px}
+.plat{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;list-style:none;font:600 16px/1.2 var(--display);letter-spacing:.02em;color:var(--n-muted)}
+.plat li{display:flex;align-items:center;gap:7px;white-space:nowrap}.plat svg{color:#3dd68c}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.stagebg{position:relative;margin-top:clamp(40px,5vw,72px);padding-inline:max(5vw,16px)}
+.stagebg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(232,238,244,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(232,238,244,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+.stagebg::after{content:"";position:absolute;left:50%;top:25%;width:min(1100px,120%);height:90%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(61,139,253,.22),transparent);pointer-events:none}
+.stage{position:relative;z-index:1;max-width:1240px;margin:0 auto;height:clamp(460px,46vw,640px)}
+.dev{position:absolute;background:#05080b;box-shadow:0 50px 90px -30px rgba(0,0,0,.7),inset 0 0 0 1.5px rgba(255,255,255,.1)}
+.pho{--pw:clamp(272px,24vw,304px);width:var(--pw);aspect-ratio:9/19.5;border-radius:46px;padding:10px;z-index:2}
+.tab{aspect-ratio:4/3;border-radius:30px;padding:13px;container-type:inline-size}
+.scr{position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-size:13px;line-height:1.4}
+.pho .scr{border-radius:37px;display:flex;flex-direction:column}.tab .scr{border-radius:18px}
+.solo .pho{left:calc(50% - var(--pw)/2)}
+.duo .tab{left:0;top:72px;width:76%}.duo .pho{right:2%;top:24px}
+
+/* ---- app components, scaled for the device screens ---- */
+.sb{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 4px;font-weight:600;font-size:12px}
+.ltop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px 8px;border-bottom:1px solid var(--line)}
+.ltop .ey{font:600 11px/1 var(--display);letter-spacing:.02em;color:var(--accent)}
+.ltop b{display:block;font:700 18px/1.05 var(--display);letter-spacing:.01em;margin-top:3px}
+.ltop .num{color:var(--muted);font-weight:600}
+.mbtn{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font:600 13px/1 var(--display);letter-spacing:.01em;white-space:nowrap}
+.mbtn.pr{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lbody{flex:1;min-height:0;overflow:hidden;padding:10px 10px 0;display:grid;gap:8px;align-content:start}
+.exc{background:var(--panel);border:1px solid var(--accent);border-left-width:4px;border-radius:14px;padding:10px;box-shadow:var(--shadow)}
+.exc[data-ss="1"]{border-left-color:var(--ss-1);background:linear-gradient(145deg,color-mix(in srgb,var(--ss-1) 12%,var(--panel)),var(--panel) 38%)}
+.exh{display:flex;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.exi{width:24px;height:24px;border-radius:7px;flex:none;display:inline-flex;align-items:center;justify-content:center;font:700 14px/1 var(--display);background:var(--panel-2);border:1px solid var(--line);color:var(--muted)}
+.exc[data-ss="1"] .exi{color:var(--ss-1);border-color:color-mix(in srgb,var(--ss-1) 45%,var(--line));background:color-mix(in srgb,var(--ss-1) 16%,var(--panel))}
+.exh h4{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{display:inline-flex;align-items:center;justify-content:center;min-height:20px;padding:0 6px;border-radius:5px;background:var(--panel-2);border:1px solid var(--line);font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.ch{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 7px;border-radius:7px;border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--panel));font-size:11.5px;font-weight:600}
+.ch i{font-style:normal;color:var(--muted);font-size:10px}
+.ch.wu i{color:var(--warn)}
+.ch.cur{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
+.ch.pend{border-style:dashed;border-color:var(--line-strong);background:transparent;color:var(--muted)}
+.tro{color:var(--pr);flex:none}
+.prs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;min-height:0}
+.prs:empty{display:none}
+.prc{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid var(--pr);color:var(--pr);font-size:10.5px;font-weight:600;white-space:nowrap}
+.prc.new{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.aset{border:1px solid var(--line-strong);border-radius:12px;background:color-mix(in srgb,var(--bg) 55%,var(--panel));padding:8px}
+.atop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.stb{width:30px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line);font-weight:700;font-size:13px}
+.atop b{display:block;font:700 16px/1 var(--display)}.atop small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.sug{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2)}
+.sug small{display:block;font-size:10px;font-weight:600;color:var(--muted)}.sug b{font-weight:700}
+.sug .mbtn{min-height:24px;background:transparent;border-color:var(--accent);color:var(--accent);font-size:12px}
+.sins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.sf small{display:block;font-size:10px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.stp{display:grid;grid-template-columns:28px minmax(0,1fr) 28px;align-items:center;height:36px;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden;background:var(--panel-2)}
+.stp button{height:100%;border:0;background:transparent;color:var(--text);font:700 17px/1 var(--display);cursor:pointer;padding:0}
+.stp button:active{background:var(--accent-soft);color:var(--accent)}
+.stp span{height:100%;display:grid;place-items:center;background:var(--bg);border-inline:1px solid var(--line);font:700 17px/1 var(--display)}
+.cset{width:100%;margin-top:8px;min-height:40px;border:0;border-radius:9px;background:var(--ok);color:var(--done-on-ink);font:700 17px/1 var(--display);letter-spacing:.01em;cursor:pointer}
+.cset:active{transform:scale(.98)}
+.exs{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px 8px 8px;border-radius:12px;border:1px solid var(--line);border-left-width:4px;border-left-color:var(--line-strong);background:color-mix(in srgb,var(--panel) 88%,transparent)}
+.exs[data-ss="1"]{border-left-color:var(--ss-1)}
+.exs[data-ss="1"] .exi{color:var(--ss-1);border-color:color-mix(in srgb,var(--ss-1) 45%,var(--line));background:color-mix(in srgb,var(--ss-1) 16%,var(--panel))}
+.exs b{font:700 14px/1.1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exs .num{font-size:11.5px;font-weight:700;color:var(--muted)}
+/* rest dock: the app's blue dock with a ring */
+.rdock{position:absolute;left:8px;right:8px;bottom:62px;z-index:3;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:color-mix(in srgb,var(--accent) 92%,#0a1220);color:#fff;padding:8px;display:flex;align-items:center;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.45);transition:transform .22s,opacity .22s}
+.rdock.off{opacity:0;transform:translateY(12px);pointer-events:none}
+.ring{--p:100%;width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(#fff var(--p),rgba(255,255,255,.22) 0)}
+.ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:color-mix(in srgb,var(--accent) 88%,#0a1220)}
+.ring span{position:relative;font:700 14px/1 var(--display)}
+.rdock .rn{font-size:11px;opacity:.9;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdock .ra{display:flex;gap:5px}
+.rdock button{min-height:24px;padding:0 8px;border-radius:7px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;font:600 12px/1 var(--display);cursor:pointer}
+.ptoast{position:absolute;left:10px;right:10px;top:40px;z-index:4;background:var(--text);color:var(--bg);border-radius:10px;padding:8px 10px;font-weight:600;font-size:12px;display:flex;align-items:center;gap:7px;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s;pointer-events:none}
+.ptoast.on{opacity:1;transform:none}
+.ptoast .tro{color:var(--pr)}
+/* bottom tab bar */
+.tbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:54px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);padding-bottom:4px;flex:none}
+.tbar span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:600;color:var(--muted);position:relative}
+.tbar span.on{color:var(--accent)}
+.tbar span.on::after{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.tbar svg{width:18px;height:18px}
+
+/* tablet: the app's desktop layout, sidebar + clients page */
+.tapp{display:grid;grid-template-columns:150px minmax(0,1fr);height:100%}
+.side{border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;font:600 13.5px/1 var(--display);letter-spacing:.01em}
+.side .br{font:700 20px/1 var(--display);padding:2px 8px 12px}.side .br em{font-style:normal;color:var(--accent)}
+.side a{display:flex;align-items:center;gap:8px;padding:8px;border-radius:7px;color:var(--muted);text-decoration:none}
+.side a.on{color:var(--accent);background:var(--accent-soft)}
+.side a svg{width:16px;height:16px;flex:none}
+.side hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
+.tmain{padding:16px 18px;overflow:hidden;display:grid;gap:10px;align-content:start}
+.phd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.phd .ey{font:600 11.5px/1 var(--display);color:var(--accent);margin-bottom:4px}
+.phd h4{font-size:26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card h5{margin:0 0 6px;font:700 15px/1.1 var(--display);display:flex;justify-content:space-between;gap:8px}
+.card h5 span{font:500 11.5px/1.2 var(--body);color:var(--muted)}
+.crow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.card h5+.crow{border-top:0}
+.crow b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--display);flex:none;background:var(--accent-soft);color:var(--accent)}
+.bdg{font:600 11px/1 var(--display);letter-spacing:.01em;padding:4px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.bdg.mut{background:var(--panel-2);color:var(--muted)}
+.bdg.warn{background:color-mix(in srgb,var(--warn) 16%,var(--panel));color:var(--warn)}
+.tcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel-2);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font:700 22px/1 var(--display)}.stat span{display:block;font:600 11px/1.2 var(--display);color:var(--muted);margin-top:3px}
+@container (max-width:600px){.tapp{grid-template-columns:minmax(0,1fr)}.side{display:none}.tcols{grid-template-columns:minmax(0,1fr)}.tcols>.card:last-child{display:none}}
+.lfor{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px 8px;border-bottom:1px solid var(--line)}
+.lfor small{display:block;font:600 11px/1 var(--display);color:var(--accent)}
+.lfor b{display:block;font:700 18px/1.05 var(--display);margin-top:3px}
+.draft{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px dashed var(--line-strong);font-size:12px}
+.draft b{display:block;font-size:12.5px}.draft small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+.draft .mbtn{margin-left:auto;background:transparent;border-color:var(--accent);color:var(--accent)}
+
+/* floating cards beside the hero phone */
+.fcard{position:absolute;z-index:3;width:276px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 30px 60px -24px rgba(0,0,0,.6)}
+.fcard .h{display:flex;align-items:center;gap:8px;font:600 14px/1 var(--display);letter-spacing:.02em;justify-content:space-between}
+.fcard .h>span{display:flex;align-items:center;gap:6px}
+.fcard b{display:block;font:700 20px/1.1 var(--display);margin:10px 0 6px}
+.fcard p{font-size:13.5px;color:var(--muted)}
+.fcard .acts{display:flex;gap:8px;margin-top:12px}
+.fcard button{flex:1;min-height:36px;border-radius:8px;font:600 15px/1 var(--display);cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
+.fcard button.y{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.fcard.ai{border-left:4px solid var(--accent)}
+.fcard.ai .h>span{color:var(--accent)}
+.fcard.rec .h>span{color:var(--pr)}
+.fc1{left:calc(50% + var(--pw,300px)/2 + 32px);top:56px}
+.fc2{right:calc(50% + var(--pw,300px)/2 + 32px);top:300px;width:240px}
+.solo{--pw:clamp(272px,24vw,304px)}
+
+/* numbers */
+.nums{padding-inline:max(5vw,16px)}
+.ngrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px;padding-block:40px;border-bottom:1px solid var(--line)}
+.ngrid b{display:block;font:700 clamp(32px,3.2vw,46px)/1 var(--display)}
+.ngrid span{display:block;color:var(--muted);font-size:15px;margin-top:6px}
+
+/* logging anatomy */
+.anat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+.calls{list-style:none;margin:0;padding:0;display:grid;gap:30px}
+.calls li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:start}
+.calls b{display:block;font:700 21px/1.1 var(--display);margin-bottom:4px}.calls p{color:var(--muted);font-size:15.5px}
+.mk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 16px/1 var(--display);font-style:normal}
+.big{--pad:18px;position:relative;font-size:15px}
+.big.exc{padding:var(--pad);border-radius:16px}
+.big .exh{padding-bottom:12px;margin-bottom:12px}
+.big .exh h4{font-size:22px}
+.big .exi{width:30px;height:30px;border-radius:9px;font-size:16px}
+.big .sc{min-height:24px;font-size:12px;padding:0 8px}
+.big .chips{gap:6px;margin-bottom:10px}
+.big .ch{min-height:30px;padding:0 10px;font-size:13.5px}.big .ch i{font-size:11.5px}
+.big .prc{font-size:12.5px;padding:3px 9px}
+.big .prs{margin-bottom:10px}
+.big .aset{padding:12px;border-radius:14px}
+.big .stb{width:40px;height:44px;font-size:16px}
+.big .atop b{font-size:20px}.big .atop small{font-size:12px}
+.big .sug{padding:8px 10px}.big .sug small{font-size:11.5px}
+.big .stp{grid-template-columns:42px minmax(0,1fr) 42px;height:48px}
+.big .stp span{font-size:21px}
+.big .sf small{font-size:11.5px}
+.big .cset{min-height:52px;font-size:21px;margin-top:12px}
+.big .hint{font-size:12px;color:var(--muted);font-weight:600;margin:-4px 0 10px}
+.pinw{position:relative}
+.pin{position:absolute;top:50%;left:calc(-1*var(--pad) - 15px);transform:translateY(-50%);width:26px;height:26px;font-size:14px;box-shadow:0 0 0 4px var(--bg);z-index:1}
+.pin.r{left:auto;right:calc(-1*var(--pad) - 15px)}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:80px}
+.specs div{background:var(--bg);padding:24px}
+.specs svg{color:var(--accent);display:block;margin-bottom:12px}
+.specs b{display:block;font:700 20px/1.1 var(--display)}.specs p{color:var(--muted);font-size:15px;margin-top:6px}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:var(--shadow)}
+.recg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.chd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:flex-start}
+.bigv{font:700 clamp(34px,3.4vw,48px)/1 var(--display);color:var(--pr)}
+.fig{position:relative;min-height:320px;margin-top:16px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 13px var(--body);fill:var(--muted);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.plq{display:grid;gap:16px;align-content:start}
+.pq{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:center}
+.md{width:48px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--pr) 16%,var(--panel));color:var(--pr);display:grid;place-items:center}
+.pq span{display:block;color:var(--muted);font-size:14.5px}
+.pq b{display:block;font:700 30px/1.1 var(--display);margin:2px 0}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px;margin:36px 0 0;padding:0;list-style:none}
+.rules li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;color:var(--muted)}
+.rules li::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--pr);margin-top:9px}
+
+/* progress */
+.mm{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 56px;align-items:center}
+.mmt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:42px;padding:0 18px;border:0;border-radius:0;background:transparent;color:var(--muted);font:600 17px/1 var(--display);letter-spacing:.01em;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.bodies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bodies figure{margin:0;text-align:center}
+.bodies svg{width:100%;max-width:220px;height:auto;display:block;margin:0 auto}
+.bodies figcaption{font:600 15px var(--display);color:var(--muted);margin-top:6px}
+.bd{fill:var(--panel-2)}
+.mus{transition:fill .3s;cursor:pointer;stroke:var(--panel);stroke-width:2}
+.mus.hl{stroke:var(--text)}
+.abs{fill:none;stroke:var(--panel-2);stroke-width:2.5;pointer-events:none}
+.ml{display:grid;grid-template-columns:7em minmax(0,1fr) 7.5em;gap:14px;align-items:center;padding:8px 12px;border-radius:8px;font-weight:600}
+.ml.hl{background:var(--panel-2)}
+.ml .t{height:10px;border-radius:5px;background:var(--panel-2);overflow:hidden}
+.ml .t i{display:block;height:100%;border-radius:5px;transition:width .35s}
+.ml .num{text-align:right;color:var(--muted);font-size:14.5px}
+.mleg{font-size:14px;color:var(--muted);margin:10px 12px 0}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.mc3{display:flex;flex-direction:column;gap:6px}
+.mc3 p{color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:16px}
+.tags span{font:600 13px/1 var(--display);letter-spacing:.01em;padding:6px 9px;border-radius:6px;background:var(--panel-2);white-space:nowrap}
+.tags span.p{color:var(--pr);background:color-mix(in srgb,var(--pr) 14%,var(--panel))}
+.spark{margin-top:auto;padding-top:14px}.spark svg{width:100%;height:64px;display:block}
+.spl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.spl b{font-family:var(--display);font-size:18px}
+.rng{display:flex;gap:4px;margin-top:10px}.rng span{font:600 12.5px/1 var(--display);padding:5px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}.rng span.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.yh{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:auto;padding-top:16px}
+.yh i{aspect-ratio:1;border-radius:2px;background:var(--panel-2)}
+.yh i.l1{background:color-mix(in srgb,var(--accent) 35%,var(--panel-2))}.yh i.l2{background:color-mix(in srgb,var(--accent) 65%,var(--panel-2))}.yh i.l3{background:var(--accent)}
+
+/* AI coach band */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px 72px;align-items:start}
+.cgrid .lede{margin:18px 0 24px}
+.caps{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:20px}
+.caps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px}
+.ci{width:44px;height:44px;border-radius:10px;background:rgba(61,139,253,.16);color:#3d8bfd;display:grid;place-items:center}
+.caps b{display:block;font:700 20px/1.1 var(--display);color:#fff;margin-bottom:2px}.caps p span{display:block;color:var(--n-muted);font-size:15px}
+.ncard{background:var(--n-panel);border:1px solid var(--n-line);border-left:4px solid var(--n-accent);border-radius:12px;overflow:hidden}
+.nch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--n-line)}
+.nch h3{display:flex;align-items:center;gap:8px;font-size:22px}
+.nch h3 svg{color:var(--n-accent)}
+.nch small{display:block;color:var(--n-muted);font-size:13px;margin-top:3px}
+.msgs{padding:18px;display:flex;flex-direction:column;gap:10px;max-height:540px;overflow-y:auto}
+.cm{max-width:85%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.45}
+.cm.u{align-self:flex-end;background:rgba(61,139,253,.16);border:1px solid rgba(61,139,253,.4);border-bottom-right-radius:4px}
+.cm.a{align-self:flex-start;background:var(--n-panel-2);border:1px solid var(--n-line);border-bottom-left-radius:4px}
+.cm.wait{color:var(--n-muted);font-style:italic}
+.plan{margin-top:10px}
+.plan div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--n-line)}
+.plan .d{font:700 16px/1.3 var(--display);color:var(--n-accent)}
+.plan b{display:block;font:700 17px/1.2 var(--display);color:#fff}.plan span{display:block;color:var(--n-muted);font-size:14px}
+.cm button,.cprompts button{min-height:38px;padding:0 14px;border-radius:8px;font:600 15px/1 var(--display);letter-spacing:.01em;cursor:pointer}
+.cm button{margin-top:10px;border:1px solid #3d8bfd;background:#3d8bfd;color:#f4f8ff}
+.cm button:disabled{background:transparent;color:#3d8bfd;cursor:default}
+.cprompts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px;border-top:1px solid var(--n-line)}
+.cprompts>span{width:100%;font-size:13px;color:var(--n-muted);font-weight:600}
+.cprompts button{border:1px solid var(--n-line);background:var(--n-panel-2);color:var(--n-text)}
+.cprompts button:hover{border-color:var(--n-muted)}
+.cfoot{padding:10px 18px 14px;font-size:12.5px;color:var(--n-muted);border-top:1px solid var(--n-line)}
+.guard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:56px;padding-top:32px;border-top:1px solid var(--n-line)}
+.guard b{display:block;font:700 18px/1.15 var(--display);color:#fff;margin-bottom:4px}.guard p{color:var(--n-muted);font-size:14.5px}
+.guard svg{color:var(--n-accent);margin-bottom:8px;display:block}
+
+/* trainers */
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.alt .specs div,.alt .panel{background:var(--bg)}
+.lct{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;align-items:center}
+.lct .lede{margin:18px 0 26px}
+.lcl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lcl li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.lcl b{display:block;font:700 20px/1.1 var(--display)}.lcl p span{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.ti{width:44px;height:44px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent)}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:56px}
+.trust svg{color:var(--accent);display:block;margin-bottom:10px}
+.trust b{display:block;font:700 20px/1.1 var(--display);margin-bottom:4px}.trust p{color:var(--muted);font-size:15px}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.flow li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.flow li:not(:last-child)::after{content:"";position:absolute;top:43px;right:-17px;width:18px;height:2px;background:var(--accent)}
+.flow b{display:block;font:700 21px/1.1 var(--display);margin:14px 0 4px}.flow p{color:var(--muted);font-size:15px}
+.flow em{font-style:normal;color:var(--muted);font-size:13px}
+.roster{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rh{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.rh>b{font:700 24px/1 var(--display)}
+.rscroll{overflow-x:auto}
+.rt2{width:100%;border-collapse:collapse;font-size:15px}
+.rt2 th,.rt2 td{text-align:left;padding:12px 20px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt2 th{font:600 13px/1 var(--display);letter-spacing:.02em;color:var(--muted);background:var(--panel-2)}
+.rt2 tbody tr:last-child td{border-bottom:0}
+.rt2 .n{text-align:right;font-variant-numeric:tabular-nums}
+.who{display:flex;align-items:center;gap:10px;font-weight:600}
+.r3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.r3 b{display:block;font:700 21px/1.1 var(--display);margin:12px 0 4px}.r3 p{color:var(--muted);font-size:15px}
+.trg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px 64px;align-items:center}
+.prof{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+.ph{display:flex;gap:14px;align-items:center;padding:20px 20px 14px}
+.ph .av{width:52px;height:52px;font-size:24px}
+.ph .ey{font:600 13px/1 var(--display);color:var(--accent);margin-bottom:4px}
+.ph b{font:700 28px/1 var(--display)}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pnote{margin:0 20px;padding:12px 14px;border-radius:8px;background:var(--panel-2);font-size:14.5px;color:var(--muted)}
+.pnote b{color:var(--text)}
+.pst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 20px 4px}
+.psec{padding:12px 20px 4px}
+.psec h4{font:700 16px/1 var(--display);color:var(--muted);margin-bottom:4px}
+.rt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;font-weight:500}
+.psec h4+.rt{border-top:0}
+.pfoot{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 18px;border-top:1px solid var(--line);margin-top:8px}
+.pfoot .mbtn{min-height:36px;font-size:15px;padding:0 14px}
+.tf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 32px}
+.tf li{display:grid;gap:8px;align-content:start}
+.tf b{font:700 20px/1.1 var(--display)}.tf p{color:var(--muted);font-size:15px}
+.gstrip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.glink{display:grid;gap:10px;align-content:start}
+.url{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line)}
+.url code{flex:1;font-size:14px}
+.url .mbtn{min-height:34px;font-size:15px;background:transparent;border-color:var(--accent);color:var(--accent);cursor:pointer}
+.roles{display:grid;gap:10px}
+.roles div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:baseline;padding-top:10px;border-top:1px solid var(--line)}
+.roles div:first-of-type{border-top:0;padding-top:0}
+.roles b{font:700 18px/1.1 var(--display)}.roles span{color:var(--muted);font-size:15px}
+.dep{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dc{border:1px solid var(--line);border-radius:12px;padding:26px;display:flex;flex-direction:column;gap:12px;background:var(--panel)}
+.dc .ti{margin-bottom:4px}
+.dc p{color:var(--muted)}
+.dc ul{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--muted)}
+.dc .mode{font:600 14px/1 var(--display);color:var(--muted)}
+.term{background:#05080b;color:#e8eef4;border-radius:10px;overflow:hidden;margin-top:auto;border:1px solid rgba(232,238,244,.12)}
+.term .tb{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:#121820;font:600 14px/1 var(--display);color:#8b9aab}
+.term button{background:#243040;color:#fff;border:0;border-radius:6px;min-height:32px;padding:0 12px;font:600 14px/1 var(--display);cursor:pointer}
+pre{margin:0;padding:14px;font:13.5px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto}
+pre .c{color:#8b9aab}
+.tcg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.qi{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 18px;border-bottom:1px solid var(--n-line);transition:opacity .3s}
+.qi:last-child{border-bottom:0}
+.qi .av{width:36px;height:36px;font-size:16px;background:rgba(61,139,253,.16);color:#3d8bfd}
+.qi b{display:block;font:700 18px/1.15 var(--display);color:#fff}.qi small{display:block;color:var(--n-muted);font-size:12.5px;margin-top:2px}.qi p{color:var(--n-muted);font-size:14.5px;margin-top:4px}
+.qa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:36px;align-items:center}
+.qa button{min-height:36px;padding:0 14px;border-radius:8px;font:600 15px/1 var(--display);cursor:pointer;border:1px solid var(--n-line);background:var(--n-panel-2);color:var(--n-text)}
+.qa button.y{background:#3d8bfd;border-color:#3d8bfd;color:#f4f8ff}
+.qi.done{opacity:.6}
+.qdone{font:600 15px/1 var(--display);color:#3dd68c}
+.qn{min-width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:rgba(61,139,253,.16);color:#3d8bfd;font:700 18px/1 var(--display)}
+.recap{padding:16px 18px}
+.recap .hl{font-weight:600;color:#fff;margin-bottom:8px}
+.recap h4{font:700 16px/1.1 var(--display);margin:12px 0 4px;color:#fff}
+.recap ul{margin:0;padding-left:20px;color:var(--n-muted);font-size:14.5px}.recap li{margin:3px 0}
+.recap .foot{font-size:12.5px;color:var(--n-muted);margin-top:12px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pl{border:1px solid var(--line);border-radius:12px;padding:28px;background:var(--panel);display:flex;flex-direction:column;gap:14px}
+.pl.addon{border-color:color-mix(in srgb,var(--paid) 50%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--paid) 10%,var(--panel)),var(--panel) 50%)}
+.pl h3{font-size:32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pl .tagl{font:600 16px/1.2 var(--display);color:var(--muted);letter-spacing:.02em}
+.pl ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.pl li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:15.5px}
+.pl li svg{margin-top:3px;color:var(--ok)}.pl.addon li svg{color:var(--paid)}
+.pl li span{color:var(--muted)}.pl li b{font-weight:600;color:var(--text)}
+.pl .fine{font-size:13.5px;color:var(--muted);margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.later{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:16px 20px;border-radius:12px;border:1px dashed var(--line-strong);color:var(--muted);font-size:15px}
+.later b{font:700 16px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
+
+/* faq */
+.fqh{margin-bottom:32px}
+.fq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font:700 21px/1.15 var(--display);min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:500 26px/1 var(--body);color:var(--accent)}
+details[open] summary::after{content:"−"}
+details p{padding:0 0 20px;color:var(--muted);max-width:62ch}
+summary .paid{margin-left:auto}
+
+/* cta + footer */
+.ctag{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center}
+.cta h2{font-size:clamp(56px,8vw,120px);line-height:.92;text-transform:uppercase}
+.cta .lede{margin:20px 0 28px}
+.bigring{width:min(240px,60vw);aspect-ratio:1;margin-left:auto;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#3d8bfd 72%,rgba(61,139,253,.18) 0)}
+.bigring::before{content:"";position:absolute;inset:16px;border-radius:50%;background:#0d1218}
+.bigring b{position:relative;font:700 clamp(54px,6vw,76px)/1 var(--display);color:#fff}
+footer{background:#0a0e12;color:#8b9aab;padding:48px max(5vw,16px) 32px;border-top:1px solid rgba(232,238,244,.1)}
+.fg{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
+.fg p{margin-top:12px;max-width:36ch;font-size:15px}
+.fg b{display:block;color:#fff;margin-bottom:8px;font:700 17px/1 var(--display);letter-spacing:.02em}
+.fg div>a:not(.logo){display:block;text-decoration:none;padding:5px 0;font-size:15px}
+.fg a:hover{color:#fff}.fg .logo{color:#e8eef4}
+.fb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid rgba(232,238,244,.1);font-size:13.5px}
+
+/* personas */
+body[data-v=l] #vt,body[data-v=t] #vl,body[data-v=l] .ont,body[data-v=t] .onl{display:none!important}
+
+/* responsive */
+@media(max-width:1180px){.links{display:none}.tog{margin-left:auto}.fc2{display:none}}
+@media(max-width:1000px){
+.hrow,.cgrid,.recg,.trg,.ctag,.mm,.lct,.tcg,.plans,.gstrip{grid-template-columns:minmax(0,1fr)}
+.anat{grid-template-columns:repeat(2,minmax(0,1fr))}
+.big{grid-column:1/-1;grid-row:1;width:100%;max-width:520px;justify-self:center}
+.ngrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.specs,.trust,.guard{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plq{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow{grid-template-columns:minmax(0,1fr);gap:12px}
+.flow li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 16px;padding:18px}
+.flow li .ti{grid-row:span 2}.flow b{margin:0 0 2px}.flow li::after{display:none}
+.r3{grid-template-columns:minmax(0,1fr)}
+.fg{grid-template-columns:repeat(3,minmax(0,1fr))}.fg>div:first-child{grid-column:1/-1}
+.bigring{margin:0}}
+@media(max-width:900px){.fc1{display:none}}
+@media(max-width:760px){
+.head{grid-template-columns:minmax(0,1fr)}.head .lede{justify-self:start}
+.duo .tab{width:86%;top:60px}.duo .pho{right:0;--pw:250px}
+.m3,.tf,.dep,.fq,.rules,.plq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+.nav .btn,.plat{display:none}.psw a{padding:0 10px;font-size:15px}.psw .hm{display:none}.logo span{display:none}
+.stage{height:600px}
+.solo .pho,.duo .pho{--pw:280px;left:calc(50% - 140px);right:auto;top:0}
+.duo .tab{display:none}
+.anat{grid-template-columns:minmax(0,1fr)}.big{--pad:14px}
+.ngrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.specs,.trust,.guard{grid-template-columns:minmax(0,1fr)}
+.ml{grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;padding:8px 6px}
+.fg{grid-template-columns:repeat(2,minmax(0,1fr))}
+.msgs{max-height:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.seg button{padding:0 6px}
+.panel,.pl{padding:20px}
+.rt2 thead{display:none}.rt2 tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}
+.rt2 td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:4px 16px;border:0;white-space:normal}
+.rt2 td::before{content:attr(data-l);font:600 13px var(--display);color:var(--muted)}.rt2 .n{text-align:left}
+.roles div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* ---- Light mode: the bands that were always dark now follow the theme ---- */
+:root[data-theme=light] .night{--n-bg:#f3f5f7;--n-panel:#ffffff;--n-panel-2:#eef2f6;--n-line:rgba(18,24,32,.1);--n-text:#121820;--n-muted:#5a6a7a;--n-accent:#2563eb;--n-paid:#7c3aed;
+  background:radial-gradient(900px 480px at 85% -5%,rgba(37,99,235,.1) 0%,transparent 55%),linear-gradient(160deg,#f3f5f7 0%,#e6eaef 60%,#edf0f4 100%)}
+:root[data-theme=light] .night .btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+:root[data-theme=light] .night .btn.primary:hover{border-color:#121820}
+:root[data-theme=light] .night .btn.ghost{border-color:rgba(18,24,32,.25)}
+:root[data-theme=light] .nav{background:rgba(243,245,247,.92);color:#121820;border-bottom-color:rgba(18,24,32,.1)}
+:root[data-theme=light] .logo em{color:#2563eb}
+:root[data-theme=light] .psw,:root[data-theme=light] .tog{border-color:rgba(18,24,32,.16)}
+:root[data-theme=light] .psw a,:root[data-theme=light] .links a{color:#5a6a7a}
+:root[data-theme=light] .psw a:hover,:root[data-theme=light] .links a:hover{color:#121820}
+:root[data-theme=light] body[data-v=l] .psw a[href="#lifters"],:root[data-theme=light] body[data-v=t] .psw a[href="#trainers"]{background:rgba(37,99,235,.12);color:#121820}
+:root[data-theme=light] .links .paid{--paid:#7c3aed}
+:root[data-theme=light] .tog{color:#121820}
+:root[data-theme=light] .tog:hover{border-color:#5a6a7a}
+:root[data-theme=light] .nav .btn{background:#2563eb;border-color:#2563eb;color:#fff}
+:root[data-theme=light] .plat svg,:root[data-theme=light] .qdone{color:#15803d}
+:root[data-theme=light] .stagebg::before{background-image:linear-gradient(rgba(18,24,32,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(18,24,32,.06) 1px,transparent 1px)}
+:root[data-theme=light] .stagebg::after{background:radial-gradient(closest-side,rgba(37,99,235,.14),transparent)}
+:root[data-theme=light] .dev{box-shadow:0 40px 80px -30px rgba(18,24,32,.35),inset 0 0 0 1.5px rgba(255,255,255,.1)}
+:root[data-theme=light] .caps b,:root[data-theme=light] .plan b,:root[data-theme=light] .guard b,:root[data-theme=light] .qi b,
+:root[data-theme=light] .recap .hl,:root[data-theme=light] .recap h4,:root[data-theme=light] .bigring b{color:#121820}
+:root[data-theme=light] .ci,:root[data-theme=light] .qi .av,:root[data-theme=light] .qn{background:rgba(37,99,235,.12);color:#2563eb}
+:root[data-theme=light] .cm button,:root[data-theme=light] .qa button.y{background:#2563eb;border-color:#2563eb;color:#fff}
+:root[data-theme=light] .cm button:disabled{background:transparent;color:#2563eb}
+:root[data-theme=light] .bigring{background:conic-gradient(#2563eb 72%,rgba(37,99,235,.15) 0)}
+:root[data-theme=light] .bigring::before{background:#f3f5f7}
+:root[data-theme=light] footer{background:#e6eaef;color:#5a6a7a;border-top-color:rgba(18,24,32,.1)}
+:root[data-theme=light] .fg b,:root[data-theme=light] .fg .logo,:root[data-theme=light] .fg a:hover{color:#121820}
+:root[data-theme=light] .fb{border-top-color:rgba(18,24,32,.1)}
+:root[data-theme=light] .vx{background:#e6eaef;color:#5a6a7a;border-bottom-color:rgba(18,24,32,.08)}
+:root[data-theme=light] .vx a:hover,:root[data-theme=light] .vx .vxm{color:#121820}
+</style>
+</head>
+<body data-v="l">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<!-- Icon paths match the app (frontend/js/dom.js). -->
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l8-3 8 3v16M9 21v-4h6v4M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5zM2 13l10 5 10-5"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H9"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1zM8.5 9a3.5 3.5 0 0 1 7 0zM12 9l1.5-2.5"/></symbol>
+<symbol id="i-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 22l3-7 3 3v4M5 12l3-4 5 1 3 4h3M11 15l2-6"/></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4.5-9-1 2-2 3-3 3 0-2-1-4-3-6 0 5-3.5 7-3.5 12a7 7 0 0 0 7 7z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12l-3-3M17 17H5l3 3"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+<symbol id="i-access" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2"/><path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M9 21l3-6.5 3 6.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+<symbol id="i-recap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<div class="vx">
+  <div class="wrap vxin">
+    <a class="vxm" href="../index.html"><img class="vxi vxi-d" src="../brand/vigantix-mark-dark.png?v=2" alt="" width="516" height="291"><img class="vxi vxi-l" src="../brand/vigantix-mark.png?v=2" alt="" width="516" height="291">Vigantix</a><span class="vxs">/</span><a href="../index.html#products">Products</a><span class="vxs">/</span><span>Benchmark</span>
+    <a class="vxr" href="../index.html#products">All products</a>
+  </div>
+</div>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap navin">
+    <a class="logo" href="#"><img src="icon.svg" alt="" width="32" height="32"><span>Bench<em>mark</em></span></a>
+    <div class="psw" role="group" aria-label="Choose who it's for"><a href="#lifters"><span class="hm">For&nbsp;</span>lifters</a><a href="#trainers"><span class="hm">For&nbsp;</span>trainers</a></div>
+    <div class="links onl"><a href="#l-logging">Logging</a><a href="#l-records">Records</a><a href="#l-progress">Progress</a><a href="#l-coach">AI coach <span class="paid">Paid</span></a><a href="#plans">Plans</a></div>
+    <div class="links ont"><a href="#t-flow">How it works</a><a href="#t-clients">Clients</a><a href="#t-gym">Your gym</a><a href="#t-coach">AI coach <span class="paid">Paid</span></a><a href="#plans">Plans</a></div>
+    <button class="tog" id="tog" type="button" aria-label="Switch light or dark mode"><svg class="sun" width="19" height="19"><use href="#i-sun"/></svg><svg class="moon" width="19" height="19"><use href="#i-moon"/></svg></button>
+    <a class="btn" href="https://benchmark.vigantix.in">Open Benchmark</a>
+  </div>
+</nav>
+
+<!-- ======================= LIFTERS ======================= -->
+<main id="vl">
+<header class="hero night" id="lifters">
+  <div class="htop">
+    <div class="wrap">
+      <h1><span>Log every set.</span> <span>Beat your records.</span> <span>See what's working.</span></h1>
+      <div class="hrow">
+        <div>
+          <p class="lede">The workout log built for the ninety seconds between sets. Follow your plan in one tap, see a record the moment you set one and keep years of training in one place, signal or not.</p>
+          <ul class="plat">
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Installs from the browser on iPhone and Android</li>
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Logs offline</li>
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Kg or lb</li>
+          </ul>
+        </div>
+        <div class="ctas"><a class="btn primary" href="https://benchmark.vigantix.in">Start logging</a><a class="btn ghost" href="#l-logging">See how it works</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="stagebg">
+    <div class="stage solo">
+      <div class="dev pho">
+        <div class="scr" id="phone">
+          <div class="sb"><span>9:41</span><span>●●●</span></div>
+          <div class="ltop"><div><div class="ey">Strength</div><b>Push day <span class="num" id="clock">42:18</span></b></div><span class="mbtn pr">Finish</span></div>
+          <div class="ptoast" id="toast" aria-live="polite"></div>
+          <div class="lbody">
+            <div class="exc" id="excard"></div>
+            <div class="exs" data-ss="1"><span class="exi">2</span><b>Incline Dumbbell Press</b><span class="num">0/3</span></div>
+            <div class="exs" data-ss="1"><span class="exi">3</span><b>Cable Fly</b><span class="num">0/3</span></div>
+          </div>
+          <div class="rdock" id="rdock"><span class="ring" id="ring"><span id="rt">0:54</span></span><div style="flex:1;min-width:0"><div class="rn">Rest · Bench Press (Barbell)</div><div class="ra"><button type="button" id="rm">−15 s</button><button type="button" id="rp">+15 s</button><button type="button" id="rs">Skip</button></div></div></div>
+          <div class="tbar" aria-hidden="true">
+            <span><svg><use href="#i-home"/></svg>Home</span><span><svg><use href="#i-chart"/></svg>Progress</span><span class="on"><svg><use href="#i-plus"/></svg>Log</span><span><svg><use href="#i-list"/></svg>Routines</span><span><svg><use href="#i-book"/></svg>Exercises</span><span><svg><use href="#i-gear"/></svg>Settings</span>
+          </div>
+        </div>
+      </div>
+      <div class="fcard rec fc2" aria-hidden="true">
+        <div class="h"><span><svg width="16" height="16"><use href="#i-trophy"/></svg>New record</span></div>
+        <b>Best 1RM · 79.2 kg</b>
+        <p>Bench Press (Barbell), set 2. Badges land the moment you complete the set.</p>
+      </div>
+      <div class="fcard ai fc1">
+        <div class="h"><span><svg width="16" height="16"><use href="#i-bolt"/></svg>Coach</span><span class="paid">Paid add-on</span></div>
+        <b>Next session: bench 65 kg × 6</b>
+        <p id="fwhy">Two sets of 62.5 × 8 at effort 3 of 5 and your best 1RM is up 9 kg in 12 weeks.</p>
+        <div class="acts"><button type="button" class="y" id="fy">Start workout</button><button type="button" id="fn">Dismiss</button></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="nums" aria-label="Key numbers">
+  <div class="wrap ngrid">
+    <div><b>1 tap</b><span>to log a set on plan</span></div>
+    <div><b>180+</b><span>exercises, plus your own custom ones</span></div>
+    <div><b>9</b><span>ways to measure a set</span></div>
+    <div><b>3</b><span>kinds of record</span></div>
+    <div><b>Offline</b><span>logging, signal or not</span></div>
+    <div><b>CSV, JSON</b><span>export whenever you like</span></div>
+  </div>
+</section>
+
+<section class="band" id="l-logging">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Logging</div><h2>Made for the ninety seconds between sets</h2></div><p class="lede">One hand, tired thumbs, no patience. Following the plan takes one tap; changing it takes three or four. Every change is saved on the phone straight away.</p></div>
+    <div class="anat">
+      <ol class="calls">
+        <li><i class="mk">1</i><div><b>Last time, right there</b><p>Your previous set sits above the steppers, with a Use button to copy it.</p></div></li>
+        <li><i class="mk">2</i><div><b>Set types that count properly</b><p>Tap the set number to mark a warm-up, drop set or failure. Warm-ups never count toward volume or records.</p></div></li>
+        <li><i class="mk">3</i><div><b>Steppers sized for thumbs</b><p>Weight moves by the plate increment and reps by one. Tap the number to type it instead.</p></div></li>
+      </ol>
+      <div class="exc big" data-ss="1" role="img" aria-label="An exercise card from the logger with numbered callouts">
+        <div class="exh pinw"><span class="exi">2</span><h4>Incline Dumbbell Press</h4><span class="sc">SS A</span><span class="sc">2/3</span><i class="mk pin r">5</i></div>
+        <div class="chips pinw"><span class="ch wu"><i>W</i>14×12</span><span class="ch"><i>1</i>24×10</span><span class="ch"><i>2</i>26×10<svg class="tro" width="13" height="13"><use href="#i-trophy"/></svg></span><span class="ch cur"><i>3</i>Now</span><i class="mk pin">2</i></div>
+        <div class="prs pinw"><span class="prc"><svg width="13" height="13"><use href="#i-trophy"/></svg>Set 2: Heaviest weight</span><span class="prc"><svg width="13" height="13"><use href="#i-trophy"/></svg>Set 2: Best set volume</span><i class="mk pin r">4</i></div>
+        <div class="aset">
+          <div class="atop"><span class="stb">3</span><div><b>Set 3</b><small>2 done · 3 planned</small></div></div>
+          <div class="sug pinw"><div><small>Last</small><b class="num">24 × 10</b></div><span class="mbtn">Use</span><i class="mk pin">1</i></div>
+          <div class="sins pinw"><div class="sf"><small>kg</small><div class="stp"><button type="button" tabindex="-1">−</button><span>26</span><button type="button" tabindex="-1">+</button></div></div><div class="sf"><small>Reps</small><div class="stp"><button type="button" tabindex="-1">−</button><span>9</span><button type="button" tabindex="-1">+</button></div></div><i class="mk pin">3</i></div>
+          <div class="pinw"><button class="cset" type="button" tabindex="-1">Complete set</button><i class="mk pin r">6</i></div>
+        </div>
+      </div>
+      <ol class="calls">
+        <li><i class="mk">4</i><div><b>Records the moment they happen</b><p>A trophy lands on the set as soon as it beats your best from every earlier workout.</p></div></li>
+        <li><i class="mk">5</i><div><b>Supersets, colour-coded</b><p>Grouped exercises share a colour. The logger moves A1 → B1 → A2 → B2 and rests after the group.</p></div></li>
+        <li><i class="mk">6</i><div><b>Complete set does the rest</b><p>Marks the set done, starts the rest timer and fills in the next set.</p></div></li>
+      </ol>
+    </div>
+    <div class="specs">
+      <div><svg width="26" height="26"><use href="#i-clock"/></svg><b>Rest timer</b><p>Per exercise or 90 s by default, ±15 s, with a buzz and a sound at zero.</p></div>
+      <div><svg width="26" height="26"><use href="#i-wifi"/></svg><b>Drafts that survive</b><p>Reload, lose signal or let the battery die. The workout comes back and saves upload when you're online.</p></div>
+      <div><svg width="26" height="26"><use href="#i-list"/></svg><b>Routines and repeats</b><p>Start from a routine with your last weights filled in, repeat any past workout, or save one as a routine.</p></div>
+      <div><svg width="26" height="26"><use href="#i-target"/></svg><b>Nine measures</b><p>Weight × reps, reps, weighted bodyweight, time, distance, floors and the mixes between them.</p></div>
+      <div><svg width="26" height="26"><use href="#i-run"/></svg><b>Cardio and yoga</b><p>Runs and rides get a quick form; yoga holds and rowing sets use the set logger.</p></div>
+      <div><svg width="26" height="26"><use href="#i-book"/></svg><b>180+ exercises</b><p>Strength, yoga and cardio, searchable by name and filtered by category, with the option to add custom ones.</p></div>
+      <div><svg width="26" height="26"><use href="#i-flame"/></svg><b>Effort and sides</b><p>Rate a set 1 to 5 and the workout 1 to 10. Log left and right for one-sided exercises.</p></div>
+      <div><svg width="26" height="26"><use href="#i-scale"/></svg><b>Kg or lb</b><p>Pick your unit; weights step by 2.5 kg or 5 lb.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="l-records">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Records</div><h2>Records the moment you rack the bar</h2></div><p class="lede">A set earns a badge the instant it beats your best from every earlier workout. There are three kinds and one set can win all three.</p></div>
+    <div class="recg">
+      <div class="panel">
+        <div class="chd"><div><h3>Priya's heaviest bench: six records in twelve months</h3><p class="muted small">Heaviest weight, Bench Press (Barbell), by month</p></div><b class="bigv num">+15 kg</b></div>
+        <div class="fig"><svg id="stepc" role="img" aria-label="Step chart of heaviest bench press rising from 47.5 kg to 62.5 kg over twelve months"></svg></div>
+      </div>
+      <div class="panel plq">
+        <div class="pq"><span class="md"><svg width="24" height="24"><use href="#i-trophy"/></svg></span><div><span>Heaviest weight</span><b class="num">62.5 kg</b><span>One working set, any reps</span></div></div>
+        <div class="pq"><span class="md"><svg width="24" height="24"><use href="#i-trophy"/></svg></span><div><span>Best 1RM</span><b class="num">79.2 kg</b><span>62.5 × 8 by the Epley formula</span></div></div>
+        <div class="pq"><span class="md"><svg width="24" height="24"><use href="#i-trophy"/></svg></span><div><span>Best set volume</span><b class="num">500 kg</b><span>62.5 kg × 8 reps in one set</span></div></div>
+      </div>
+    </div>
+    <ul class="rules">
+      <li>Only completed working sets count. Warm-ups, bodyweight-only and timed sets never earn badges.</li>
+      <li>No badge the first time you do an exercise; there's nothing to beat yet.</li>
+      <li>Within a workout, only the best set for each badge is marked. Beat it later in the workout and the badge moves.</li>
+      <li>Old workouts keep the records they set at the time, even after you edit them.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="l-progress">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Progress</div><h2>See what the training is really doing</h2></div><p class="lede">Every workout gets a page, every exercise a history chart and your body a map of volume, recovery and the muscles you've left untrained.</p></div>
+    <div class="panel mm">
+      <div class="mmt">
+        <div class="seg" role="group" aria-label="Body map view"><button type="button" data-mode="vol" aria-pressed="true">Volume</button><button type="button" data-mode="rec" aria-pressed="false">Recovery</button><button type="button" data-mode="cold" aria-pressed="false">Untrained</button></div>
+        <span class="muted small">Priya S. · last 4 weeks</span>
+      </div>
+      <div class="bodies">
+        <figure><svg id="bf" viewBox="0 0 200 420" role="img" aria-label="Front body map"></svg><figcaption>Front</figcaption></figure>
+        <figure><svg id="bb" viewBox="0 0 200 420" role="img" aria-label="Back body map"></svg><figcaption>Back</figcaption></figure>
+      </div>
+      <div><div id="mlist"></div><p class="mleg" id="mleg"></p></div>
+    </div>
+    <div class="m3">
+      <div class="panel mc3"><h3>A page for every workout</h3><p>Sets, volume, records and the muscles worked, with who logged it and who last edited it.</p><div class="tags"><span>54 min</span><span>18 sets</span><span>8,420 kg</span><span class="p">2 records</span><span>Logged by Vikram</span></div></div>
+      <div class="panel mc3"><h3>A chart for every exercise</h3><p>Pick any two measures, add trend lines and see every session underneath.</p><div class="rng"><span>3 months</span><span>6 months</span><span class="on">1 year</span><span>All</span></div><div class="spark"><svg id="spk" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Best estimated 1RM rising over 12 weeks"></svg><div class="spl"><span class="muted">Best e1RM, 12 weeks</span><b class="num">70 → 79.2 kg</b></div></div></div>
+      <div class="panel mc3"><h3>Consistency at a glance</h3><p>Every training day of the last year on one grid, so streaks and gaps are obvious.</p><div class="yh" id="yh" role="img" aria-label="Activity heatmap for the past year"></div></div>
+    </div>
+    <p class="samp">Sample athlete and data.</p>
+  </div>
+</section>
+
+<section class="band night" id="l-coach">
+  <div class="wrap">
+    <div class="cgrid">
+      <div>
+        <div class="eyebrow"><svg width="16" height="16"><use href="#i-bolt"/></svg>AI coach <span class="paid"><svg width="12" height="12"><use href="#i-bolt"/></svg>Paid add-on</span></div>
+        <h2>A coach that has read every set you've logged</h2>
+        <p class="lede">Add the coach to your account and it turns your history into what to do next. You stay in charge: nothing changes until you start or apply a suggestion.</p>
+        <div class="paidnote"><svg width="20" height="20"><use href="#i-bolt"/></svg><p><b>Not part of the base plan.</b> Logging, records, progress, routines and trainer features work without it. Everything in this section needs the Coach add-on.</p></div>
+        <ul class="caps">
+          <li><span class="ci"><svg width="22" height="22"><use href="#i-target"/></svg></span><p><b>Next session targets</b><span>Sets, reps and weights for your next workout, from recent progress. Start it straight from the suggestion.</span></p></li>
+          <li><span class="ci"><svg width="22" height="22"><use href="#i-calendar"/></svg></span><p><b>Plan my week</b><span>Pick your days, session length and mix of strength, yoga and cardio. Applying it writes the week's routines.</span></p></li>
+          <li><span class="ci"><svg width="22" height="22"><use href="#i-dumbbell"/></svg></span><p><b>Suggest a workout</b><span>Not sure what to train? The logger fills in exercises and weights, resting muscles you trained recently.</span></p></li>
+          <li><span class="ci"><svg width="22" height="22"><use href="#i-swap"/></svg></span><p><b>Swap stale exercises</b><span>Replacements for exercises you've done for a long time, working the same muscle.</span></p></li>
+          <li><span class="ci"><svg width="22" height="22"><use href="#i-recap"/></svg></span><p><b>A recap after every workout</b><span>What went well and what to try next time, written as soon as you save.</span></p></li>
+        </ul>
+      </div>
+      <div class="ncard" aria-label="Sample conversation with the coach">
+        <div class="nch"><div><h3><svg width="20" height="20"><use href="#i-bolt"/></svg>Ask the coach</h3><small>Answers from all 412 of Priya's workouts</small></div><span class="paid">Paid add-on</span></div>
+        <div class="msgs" id="msgs">
+          <div class="cm u">Plan my week. I can train four days.</div>
+          <div class="cm a">Here's a four-day week built from your Push, Pull and Legs routines.
+            <div class="plan">
+              <div><span class="d">Mon</span><p><b>Legs</b><span>Hamstrings and calves untrained for 9 and 12 days</span></p></div>
+              <div><span class="d">Tue</span><p><b>Push</b><span>Bench 65 kg × 6, up 2.5 kg on last week</span></p></div>
+              <div><span class="d">Thu</span><p><b>Pull</b><span>Rows and pull-ups; your back has recovered</span></p></div>
+              <div><span class="d">Sat</span><p><b>Full body</b><span>Lighter loads, then an easy 5 km run</span></p></div>
+            </div>
+            <button type="button" id="acc">Apply plan</button>
+          </div>
+        </div>
+        <div class="cprompts"><span id="chipl">Try asking</span><button type="button" data-q="month">How has my training gone this month?</button><button type="button" data-q="neglect">Which muscles am I neglecting?</button><button type="button" data-q="stall">Why might my progress have stalled?</button></div>
+        <div class="cfoot">Sample conversation. AI suggestions can be wrong; use your judgement.</div>
+      </div>
+    </div>
+    <div class="guard">
+      <div><svg width="22" height="22"><use href="#i-check"/></svg><b>Off until you opt in</b><p>Turn the coach on in Settings, which names the provider your data goes to.</p></div>
+      <div><svg width="22" height="22"><use href="#i-lock"/></svg><b>No names or emails</b><p>The model sees exercises, sets, dates and notes. Never who you are.</p></div>
+      <div><svg width="22" height="22"><use href="#i-check"/></svg><b>Checked before you see it</b><p>Exercises must be in your library and big weight jumps are rejected.</p></div>
+      <div><svg width="22" height="22"><use href="#i-history"/></svg><b>Monthly allowance</b><p>Each account gets a monthly number of coach requests; the count resets each month.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="l-trainer">
+  <div class="wrap">
+    <div class="lct">
+      <div>
+        <div class="eyebrow">Trainers</div>
+        <h2>Train with a coach, keep your data</h2>
+        <p class="lede">Link your account to a personal trainer or your gym. They see what you log and send you routines. You can revoke their access at any time and keep every workout.</p>
+        <a class="btn primary" href="#trainers">See it from the trainer's side</a>
+      </div>
+      <ul class="lcl">
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-dumbbell"/></svg></span><p><b>Workouts logged for you</b><span>In person, your trainer logs your sets; between sessions you log your own. Every workout shows who logged it.</span></p></li>
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-list"/></svg></span><p><b>Routines arrive ready</b><span>Assigned routines appear in your list, ready to start with your last weights filled in.</span></p></li>
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-eye"/></svg></span><p><b>You choose what they see</b><span>Turn off "Share my own workouts with my trainers" and they only see the sessions they logged.</span></p></li>
+      </ul>
+    </div>
+    <div class="trust">
+      <div><svg width="26" height="26"><use href="#i-lock"/></svg><b>Private by default</b><p>Only you and your active trainers see your workouts.</p></div>
+      <div><svg width="26" height="26"><use href="#i-down"/></svg><b>Yours to keep</b><p>Export everything as JSON or your sets as CSV, or delete your account and data.</p></div>
+      <div><svg width="26" height="26"><use href="#i-clock"/></svg><b>Right on the clock</b><p>Each workout stores a real timestamp and your time zone, so stats match where you trained.</p></div>
+      <div><svg width="26" height="26"><use href="#i-access"/></svg><b>Easy for everyone</b><p>One-handed at 360 px, full keyboard support, light and dark themes, reduced motion respected.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="l-faq">
+  <div class="wrap">
+    <h2 class="fqh">Questions lifters ask</h2>
+    <div class="fq">
+      <div>
+        <details open><summary>Does it work in a basement gym with no signal?</summary><p>Yes. Logging runs on the phone, so it never waits for the network. Saved workouts upload when you're back online and an unfinished one survives a reload or a dead battery.</p></details>
+        <details><summary>Do I need to install an app?</summary><p>No app store needed. Open Benchmark in Safari or Chrome and add it to your home screen; it opens full screen like any other app.</p></details>
+        <details><summary>Can I log in pounds?</summary><p>Yes. Pick kg or lb for display and entry and the steppers move by 2.5 kg or 5 lb.</p></details>
+      </div>
+      <div>
+        <details><summary>Is the AI coach included? <span class="paid">Paid</span></summary><p>No. The coach is a paid add-on and is off until you turn it on. Everything else on this page is in the base plan: logging, records, progress, routines, history and export.</p></details>
+        <details><summary>What does my trainer see?</summary><p>The workouts they log for you and, unless you switch it off in Settings, the ones you log yourself. You can revoke their access at any time and keep all your data.</p></details>
+        <details><summary>Can I bring my history from another app?</summary><p>Not yet. Imports from Hevy, Strong and Garmin are planned. You can already export everything you log as CSV or JSON.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ======================= TRAINERS ======================= -->
+<main id="vt">
+<header class="hero night" id="trainers">
+  <div class="htop">
+    <div class="wrap">
+      <h1><span>Every client.</span> <span>Every set.</span> <span>One screen.</span></h1>
+      <div class="hrow">
+        <div>
+          <p class="lede">Run sessions from your phone or tablet, let clients log on their own in between and review everyone's progress in one place. Work alone or with every trainer in your gym.</p>
+          <ul class="plat">
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Clients need no login to start</li>
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Phone, tablet or laptop</li>
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Cloud or your gym's own server</li>
+          </ul>
+        </div>
+        <div class="ctas"><a class="btn primary" href="https://benchmark.vigantix.in">Start coaching</a><a class="btn ghost" href="#t-gym">Run it in your gym</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="stagebg">
+    <div class="stage duo">
+      <div class="dev tab" role="img" aria-label="Benchmark on a tablet: the Clients screen with clients who need a check-in and recent activity">
+        <div class="scr">
+          <div class="tapp">
+            <div class="side">
+              <div class="br">Bench<em>mark</em></div>
+              <a><svg><use href="#i-home"/></svg>Home</a><a class="on"><svg><use href="#i-users"/></svg>Clients</a><a><svg><use href="#i-chart"/></svg>Progress</a><a><svg><use href="#i-plus"/></svg>Log</a><a><svg><use href="#i-list"/></svg>Routines</a><a><svg><use href="#i-book"/></svg>Exercises</a><a><svg><use href="#i-gear"/></svg>Settings</a>
+              <hr><a><svg><use href="#i-bolt"/></svg>Coach</a><a><svg><use href="#i-building"/></svg>Gym</a>
+            </div>
+            <div class="tmain">
+              <div class="phd"><div><div class="ey">Coaching</div><h4>Clients</h4></div><span class="mbtn pr">+ Add client</span></div>
+              <div class="stats"><div class="stat"><b>41</b><span>Workouts this week</span></div><div class="stat"><b>9</b><span>New records</span></div><div class="stat"><b>26</b><span>Active clients</span></div></div>
+              <div class="tcols">
+                <div class="card"><h5>Needs a check-in <span>No workout in 7+ days</span></h5><div id="tcheck"></div></div>
+                <div class="card"><h5>Recent activity <span>All clients feed →</span></h5><div id="tfeed"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dev pho" role="img" aria-label="A trainer logging Priya's bench press on a phone, with Arjun's workout kept as a separate draft">
+        <div class="scr">
+          <div class="sb"><span>9:41</span><span>●●●</span></div>
+          <div class="lfor"><div><small>Logging for</small><b>Priya S.</b></div><span class="mbtn">Switch client</span></div>
+          <div class="lbody">
+            <div class="exc">
+              <div class="exh"><span class="exi">1</span><h4>Bench Press (Barbell)</h4><span class="sc">2/4</span></div>
+              <div class="chips"><span class="ch wu"><i>W</i>40×10</span><span class="ch"><i>1</i>60×8</span><span class="ch"><i>2</i>62.5×8<svg class="tro" width="12" height="12"><use href="#i-trophy"/></svg></span><span class="ch cur"><i>3</i>Now</span><span class="ch pend"><i>4</i>—</span></div>
+              <div class="prs"><span class="prc"><svg width="12" height="12"><use href="#i-trophy"/></svg>Set 2: Best 1RM</span></div>
+              <div class="aset">
+                <div class="atop"><span class="stb">3</span><div><b>Set 3</b><small>2 done · 4 planned</small></div></div>
+                <div class="sug"><div><small>Last</small><b class="num">62.5 × 6</b></div><span class="mbtn">Use</span></div>
+                <div class="sins"><div class="sf"><small>kg</small><div class="stp"><button type="button" tabindex="-1">−</button><span>62.5</span><button type="button" tabindex="-1">+</button></div></div><div class="sf"><small>Reps</small><div class="stp"><button type="button" tabindex="-1">−</button><span>8</span><button type="button" tabindex="-1">+</button></div></div></div>
+                <button class="cset" type="button" tabindex="-1">Complete set</button>
+              </div>
+            </div>
+            <div class="draft"><span class="av">A</span><div><b>Arjun M. · Legs B</b><small>Draft · 4 of 12 sets</small></div><span class="mbtn">Resume</span></div>
+          </div>
+          <div class="tbar" aria-hidden="true">
+            <span><svg><use href="#i-home"/></svg>Home</span><span><svg><use href="#i-users"/></svg>Clients</span><span class="on"><svg><use href="#i-plus"/></svg>Log</span><span><svg><use href="#i-list"/></svg>Routines</span><span><svg><use href="#i-book"/></svg>Exercises</span><span><svg><use href="#i-gear"/></svg>Settings</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="nums" aria-label="Key numbers for trainers">
+  <div class="wrap ngrid">
+    <div><b>0</b><span>logins needed to start a client</span></div>
+    <div><b>1 draft</b><span>per client, so back-to-back sessions never mix</span></div>
+    <div><b>Many</b><span>clients get a routine in one assignment</span></div>
+    <div><b>1 link</b><span>for your whole gym to sign in</span></div>
+    <div><b>Logged by</b><span>on every workout</span></div>
+    <div><b>Offline</b><span>on your gym's own server</span></div>
+  </div>
+</section>
+
+<section class="band" id="t-flow">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">How it works</div><h2>A session, start to finish</h2></div><p class="lede">From a new client walking in to reviewing their progress, the whole loop lives in one app.</p></div>
+    <ol class="flow">
+      <li><span class="ti"><svg width="22" height="22"><use href="#i-users"/></svg></span><b>Add the client</b><p>Name, units and notes on goals and injuries. No login needed.</p></li>
+      <li><span class="ti"><svg width="22" height="22"><use href="#i-link"/></svg></span><b>Invite them</b><p>Optional. Send an invite link and they log on their own between sessions. <em>History stays put.</em></p></li>
+      <li><span class="ti"><svg width="22" height="22"><use href="#i-list"/></svg></span><b>Assign a routine</b><p>Copy one of your routines to one client or many, on the days you choose.</p></li>
+      <li><span class="ti"><svg width="22" height="22"><use href="#i-dumbbell"/></svg></span><b>Run the session</b><p>Log sets as they lift, with their last numbers on every exercise.</p></li>
+      <li><span class="ti"><svg width="22" height="22"><use href="#i-chart"/></svg></span><b>Review progress</b><p>Records, body map and exercise history for every client.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt" id="t-clients">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Clients</div><h2>Every client on one screen</h2></div><p class="lede">See who trained, who needs a check-in and who just set a record, then jump into their history. Every workout shows who logged it.</p></div>
+    <div class="roster">
+      <div class="rh"><b>All clients</b><div class="seg" id="rtabs" role="group" aria-label="Filter clients"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="mine" aria-pressed="false">Mine</button><button type="button" data-f="att" aria-pressed="false">Needs a check-in</button></div></div>
+      <div class="rscroll"><table class="rt2"><thead><tr><th>Client</th><th>Account</th><th>Trainer</th><th>Last workout</th><th class="n">30 days</th><th>Status</th></tr></thead><tbody id="rbody"></tbody></table></div>
+    </div>
+    <p class="samp">Sample clients. You're signed in as Vikram.</p>
+    <div class="r3">
+      <div><span class="ti"><svg width="22" height="22"><use href="#i-link"/></svg></span><b>Start now, invite later</b><p>Create a client with no login and log for them. When they're ready, invite them to sign up; their history is already on their account.</p></div>
+      <div><span class="ti"><svg width="22" height="22"><use href="#i-swap"/></svg></span><b>Back-to-back sessions</b><p>Each client keeps a separate draft, so you can switch between two clients sharing a session.</p></div>
+      <div><span class="ti"><svg width="22" height="22"><use href="#i-archive"/></svg></span><b>Archive, never lose</b><p>Hide clients who have stopped. Their history stays, ready to restore or export.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="t-profile">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Client profile</div><h2>Know every client inside out</h2></div><p class="lede">Notes, routines and every workout in one profile, for each trainer who works with them.</p></div>
+    <div class="trg">
+      <div class="prof" role="img" aria-label="Sample client profile">
+        <div class="ph"><span class="av">P</span><div><div class="ey">Client</div><b>Priya S.</b><div class="tgs"><span class="bdg">Signed up</span><span class="bdg mut">Trains with Vikram and Asha</span></div></div></div>
+        <p class="pnote"><b>Notes</b> · Goal: first 70 kg bench by March. Left shoulder: no behind-the-neck pressing.</p>
+        <div class="pst"><div class="stat"><b>12</b><span>workouts in 30 days</span></div><div class="stat"><b>6</b><span>records this year</span></div><div class="stat"><b>Today</b><span>last workout</span></div></div>
+        <div class="psec"><h4>Routines</h4><div class="rt"><span>Push A</span><span class="muted small">assigned by you</span></div><div class="rt"><span>Legs B</span><span class="muted small">from Asha</span></div></div>
+        <div class="psec"><h4>Recent workouts</h4><div class="rt"><span>Push day · 54 min</span><span class="bdg mut">Logged by Vikram</span></div><div class="rt"><span>Pull day · 48 min</span><span class="bdg mut">Logged by Priya</span></div><div class="rt"><span>5 km run · 31 min</span><span class="bdg mut">Logged by Priya</span></div></div>
+        <div class="pfoot"><span class="mbtn pr">Log a workout</span><span class="mbtn">Edit notes</span><span class="mbtn">Archive</span></div>
+      </div>
+      <ul class="tf">
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-list"/></svg></span><b>Your own notes</b><p>Goals and injuries at the top of the profile. Each trainer keeps their own.</p></li>
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-chart"/></svg></span><b>Records and body map</b><p>Every record, exercise chart and untrained muscle, for each client.</p></li>
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-users"/></svg></span><b>Several trainers</b><p>A client can work with more than one trainer and follow routines from each.</p></li>
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-check"/></svg></span><b>Logged by, edited by</b><p>See whether the client or a trainer logged a workout and who changed it last.</p></li>
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-book"/></svg></span><b>Shared custom exercises</b><p>Exercises you add are available to all your clients.</p></li>
+        <li><span class="ti"><svg width="22" height="22"><use href="#i-lock"/></svg></span><b>Clients stay in control</b><p>Clients who sign up can revoke a trainer's access at any time and keep their data.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="t-gym">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Your gym</div><h2>Run the whole gym on it</h2></div><p class="lede">Give the gym an account, add your trainers and members and decide who coaches whom. Run it in the cloud, or on a machine in the gym that needs no internet.</p></div>
+    <div class="gstrip">
+      <div class="panel glink">
+        <h3>One link for the whole gym</h3>
+        <p class="muted">Members and trainers open your gym's link and land on its sign-in page.</p>
+        <div class="url"><code id="glink">https://benchmark.vigantix.in/workbench/northside-strength</code><button class="mbtn" type="button" id="gcopy">Copy link</button></div>
+      </div>
+      <div class="panel roles">
+        <div><b>Gym admin</b><span>Adds trainers and clients and maps each client to one or more trainers. Sees counts per client, not their workouts.</span></div>
+        <div><b>Trainers</b><span>Log for and review the clients they're mapped to.</span></div>
+        <div><b>Members</b><span>Train with anyone on the floor; their history follows them from trainer to trainer.</span></div>
+      </div>
+    </div>
+    <div class="dep">
+      <div class="dc">
+        <span class="ti"><svg width="22" height="22"><use href="#i-wifi"/></svg></span>
+        <h3>Cloud</h3>
+        <span class="mode">benchmark.vigantix.in</span>
+        <p>For independent trainers and gyms who want nothing to install or look after.</p>
+        <ul><li>Sign up with email confirmation and password reset</li><li>HTTPS everywhere, with secure cookies</li><li>Nightly database backups</li><li>Updates ship automatically</li></ul>
+        <a class="btn primary" style="align-self:flex-start;margin-top:auto" href="https://benchmark.vigantix.in">Start in the cloud</a>
+      </div>
+      <div class="dc">
+        <span class="ti"><svg width="22" height="22"><use href="#i-building"/></svg></span>
+        <h3>Your gym's own server</h3>
+        <span class="mode"><code>DEPLOY_MODE=local</code></span>
+        <p>One gym on its own machine. Trainers and members sign in over the gym's network and nothing needs the internet.</p>
+        <ul><li>First run creates the gym owner; add trainers and members from Settings</li><li>Nightly backups to <code>./backups</code>, kept for 14 days</li><li>Database migrations run on start</li></ul>
+        <div class="term">
+          <div class="tb"><span>Terminal</span><button type="button" id="copy">Copy</button></div>
+          <pre>docker compose up -d --build
+<span class="c"># then open the server's address on port 8000
+# from any phone, tablet or PC in the gym</span>
+git pull &amp;&amp; docker compose up -d --build  <span class="c"># update</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="trust">
+      <div><svg width="26" height="26"><use href="#i-lock"/></svg><b>Private by default</b><p>Only a client and their active trainers see their workouts.</p></div>
+      <div><svg width="26" height="26"><use href="#i-down"/></svg><b>Their data, their call</b><p>Clients can export everything as CSV or JSON, or delete their account and data.</p></div>
+      <div><svg width="26" height="26"><use href="#i-clock"/></svg><b>Right on the clock</b><p>Each workout stores a real timestamp and time zone, so stats match where it happened.</p></div>
+      <div><svg width="26" height="26"><use href="#i-access"/></svg><b>Easy for everyone</b><p>One-handed at 360 px, full keyboard support, light and dark themes, reduced motion respected.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" id="t-coach">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow"><svg width="16" height="16"><use href="#i-bolt"/></svg>AI coach <span class="paid"><svg width="12" height="12"><use href="#i-bolt"/></svg>Paid add-on</span></div><h2>An AI coach for every client on your list</h2></div><p class="lede">With the Coach add-on, it reads each client's history and drafts what to do next. Nothing reaches a client until you approve it and you can edit it first.</p></div>
+    <div class="paidnote" style="margin-bottom:24px"><svg width="20" height="20"><use href="#i-bolt"/></svg><p><b>Not part of the base plan.</b> Clients, routines, sessions and gym accounts all work without it. The review queue, suggestions and recaps below need the Coach add-on.</p></div>
+    <div class="tcg">
+      <div class="ncard" aria-label="Sample coach suggestions waiting for review">
+        <div class="nch"><div><h3><svg width="20" height="20"><use href="#i-bolt"/></svg>Waiting for your review</h3><small id="qsub">Suggestions for your clients</small></div><span class="qn" id="qn">4</span></div>
+        <div id="qlist"></div>
+      </div>
+      <div>
+        <div class="ncard" aria-label="Sample coach recap on a session page">
+          <div class="nch"><div><h3><svg width="20" height="20"><use href="#i-bolt"/></svg>Coach recap</h3><small>Priya S. · Push day · today</small></div><span class="paid">Paid add-on</span></div>
+          <div class="recap">
+            <p class="hl">A record on bench and a strong finish on accessories.</p>
+            <h4>Went well</h4><ul><li>62.5 × 8 on bench is a new best 1RM, 79.2 kg.</li><li>All three incline sets at 26 kg, up 2 kg on last week.</li></ul>
+            <h4>Next time</h4><ul><li>Try 65 kg × 6 for the first working set.</li><li>Hamstrings are untrained for 9 days; start the week with legs.</li></ul>
+            <p class="foot">AI recap. Use your judgement.</p>
+          </div>
+        </div>
+        <ul class="caps" style="margin-top:28px">
+          <li><span class="ci"><svg width="22" height="22"><use href="#i-target"/></svg></span><p><b>Targets, plans and swaps</b><span>Next session targets, weekly plans and fresh exercises, built from each client's sets, effort, records and your notes.</span></p></li>
+          <li><span class="ci"><svg width="22" height="22"><use href="#i-check"/></svg></span><p><b>You stay the coach</b><span>Approve, edit or reject each one. A client sees only what you approve.</span></p></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="t-faq">
+  <div class="wrap">
+    <h2 class="fqh">Questions trainers ask</h2>
+    <div class="fq">
+      <div>
+        <details open><summary>Do my clients need to install anything?</summary><p>No. A client you add needs no login at all; you log for them. If you invite them, they open Benchmark in their phone's browser, add it to the home screen and log between sessions.</p></details>
+        <details><summary>Can I run two clients at once?</summary><p>Yes. Each client keeps a separate draft, so you can switch between two clients sharing a session without mixing up their sets.</p></details>
+        <details><summary>Is the AI coach included? <span class="paid">Paid</span></summary><p>No. The coach is a paid add-on. Clients, routines, logging, records, progress and gym accounts are all in the base plan and work without it.</p></details>
+      </div>
+      <div>
+        <details><summary>Can several trainers share clients?</summary><p>Yes. In a gym, the admin maps each client to one or more trainers. Every workout shows who logged it and a client's history follows them from trainer to trainer.</p></details>
+        <details><summary>What happens when a client leaves?</summary><p>Archive them and their history stays, ready to restore or export. Clients who signed up keep their own data and can revoke your access.</p></details>
+        <details><summary>Can our gym run it on our own server?</summary><p>Yes. Run it on a machine at the gym with its own database. Trainers and members sign in over the gym's network, nothing needs the internet and backups run every night. The Coach add-on is the one part that needs an internet connection.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ======================= SHARED ======================= -->
+<section class="band alt" id="plans">
+  <div class="wrap">
+    <div class="head"><div><div class="eyebrow">Plans</div><h2>What's in the base, what's in the add-on</h2></div><p class="lede">The base plan is the whole training log and everything trainers and gyms need. The AI coach is a separate paid add-on.</p></div>
+    <div class="plans">
+      <div class="pl">
+        <h3>Benchmark</h3>
+        <span class="tagl">The base plan</span>
+        <ul>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Logging:</b> set logger, nine measures, supersets, rest timer, drafts, offline saves, cardio form</span></li>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Library:</b> 180+ exercises, with the option to add custom ones</span></li>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Records:</b> heaviest weight, best 1RM and best set volume, live in the logger</span></li>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Progress:</b> workout pages, exercise history charts, body map, consistency heatmap</span></li>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Routines:</b> folders, weekdays, repeat any workout, save as routine</span></li>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Trainers:</b> clients without logins, invites, routine assignment, back-to-back drafts, archive</span></li>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Gyms:</b> gym link, admin, trainer and client mapping</span></li>
+          <li><svg width="16" height="16"><use href="#i-check"/></svg><span><b>Your data:</b> CSV and JSON export, account deletion, cloud or your own server</span></li>
+        </ul>
+      </div>
+      <div class="pl addon">
+        <h3>Coach add-on <span class="paid"><svg width="12" height="12"><use href="#i-bolt"/></svg>Paid</span></h3>
+        <span class="tagl">AI features, on top of the base plan</span>
+        <ul>
+          <li><svg width="16" height="16"><use href="#i-bolt"/></svg><span><b>Next session targets</b> for every exercise</span></li>
+          <li><svg width="16" height="16"><use href="#i-bolt"/></svg><span><b>Plan my week</b> around your days and session length</span></li>
+          <li><svg width="16" height="16"><use href="#i-bolt"/></svg><span><b>Suggest a workout</b> from inside the logger</span></li>
+          <li><svg width="16" height="16"><use href="#i-bolt"/></svg><span><b>Swap stale exercises</b> for the same muscle</span></li>
+          <li><svg width="16" height="16"><use href="#i-bolt"/></svg><span><b>Ask the coach</b> about your own training</span></li>
+          <li><svg width="16" height="16"><use href="#i-bolt"/></svg><span><b>Coach recap</b> after every workout</span></li>
+          <li><svg width="16" height="16"><use href="#i-bolt"/></svg><span><b>Trainer review queue:</b> approve, edit or reject before clients see anything</span></li>
+        </ul>
+        <p class="fine">Off until an account opts in from Settings. Includes a monthly allowance of coach requests per account. On your own server it needs an internet connection.</p>
+      </div>
+    </div>
+    <div class="later"><b>Coming later</b><span>Imports from Hevy, Strong and Garmin</span><span>Apple Watch and Wear OS</span><span>Plate calculator</span><span>Voice entry</span><span>Weekly client reports</span></div>
+  </div>
+</section>
+
+<section class="band night cta">
+  <div class="wrap ctag">
+    <div>
+      <h2 class="onl">Rest's over.</h2><h2 class="ont">Next client's up.</h2>
+      <p class="lede onl">Time for the next set. Your first records are one workout away.</p>
+      <p class="lede ont">Add your first client today, or run it for the whole gym on your own server.</p>
+      <div class="ctas onl"><a class="btn primary" href="https://benchmark.vigantix.in">Start logging</a><a class="btn ghost" href="#trainers">I coach clients</a></div>
+      <div class="ctas ont"><a class="btn primary" href="https://benchmark.vigantix.in">Start coaching</a><a class="btn ghost" href="#t-gym">Run it in your gym</a></div>
+    </div>
+    <div class="bigring" aria-hidden="true"><b>Go</b></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fg">
+      <div><a class="logo" href="#"><img src="icon.svg" alt="" width="32" height="32"><span>Bench<em>mark</em></span></a><p>The training log for lifters, with everything trainers and gyms need to coach them. A <a href="../index.html">Vigantix</a> product.</p></div>
+      <div><b>For lifters</b><a href="#l-logging">Logging</a><a href="#l-records">Records</a><a href="#l-progress">Progress</a><a href="#l-coach">AI coach (paid)</a></div>
+      <div><b>For trainers</b><a href="#t-flow">How it works</a><a href="#t-clients">Clients</a><a href="#t-gym">Your gym</a><a href="#t-coach">AI coach (paid)</a></div>
+      <div><b>More</b><a href="#plans">Plans</a><a href="#l-faq">Lifter questions</a><a href="#t-faq">Trainer questions</a><a href="https://benchmark.vigantix.in">Open Benchmark</a><a href="../index.html">Vigantix home</a></div>
+    </div>
+    <div class="fb"><span>© 2026 Vigantix</span><span>Names and numbers on this page are sample data.</span></div>
+  </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = v => String(Math.round(v * 10) / 10);
+const svgUse = (n, s = 12, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} width="${s}" height="${s}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+/* theme: same storage key as the app */
+$('tog').addEventListener('click', () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try { localStorage.setItem('wl-theme', next); } catch (e) {}
+});
+
+/* ---------- hero phone: a working logger card ---------- */
+const PR_LABEL = { heaviest: 'Heaviest weight', e1rm: 'Best 1RM', set_volume: 'Best set volume' };
+// Bests from earlier workouts: 62.5 kg top weight, 62.5×6 best 1RM, 60×8 best volume.
+const PRIOR = { heaviest: 62.5, e1rm: 62.5 * (1 + 6 / 30), set_volume: 480 };
+// Last workout's sets, shown as the "Last" hint for the same set number.
+const LAST = ['40 × 10', '60 × 8', '60 × 8', '62.5 × 6'];
+const START = () => [
+  { type: 'warmup', kg: 40, r: 10, done: true },
+  { type: 'normal', kg: 60, r: 8, done: true },
+  { type: 'normal', kg: 62.5, r: 8, done: true },
+  { type: 'normal', kg: 62.5, r: 8, done: false },
+];
+let sets = START(), shownPrs = new Set(['e1rm:2', 'set_volume:2']);
+const value = { heaviest: s => s.kg, e1rm: s => s.kg * (1 + s.r / 30), set_volume: s => s.kg * s.r };
+// Only the best set per badge in the workout is marked and only if it beats earlier workouts.
+const livePrs = () => {
+  const out = {};
+  for (const t of Object.keys(PR_LABEL)) {
+    let best = PRIOR[t], at = -1;
+    sets.forEach((s, i) => { if (s.done && s.type !== 'warmup' && value[t](s) > best + 1e-9) { best = value[t](s); at = i; } });
+    if (at >= 0) out[t] = at;
+  }
+  return out;
+};
+const drawLogger = () => {
+  const a = sets.findIndex(s => !s.done), prs = livePrs(), prSets = new Set(Object.values(prs));
+  const doneN = sets.filter(s => s.done).length, planned = Math.max(4, sets.length);
+  const chips = sets.map((s, i) => {
+    const n = s.type === 'warmup' ? 'W' : String(i);
+    if (i === a) return `<span class="ch cur"><i>${n}</i>Now</span>`;
+    if (!s.done) return `<span class="ch pend"><i>${n}</i>—</span>`;
+    return `<span class="ch${s.type === 'warmup' ? ' wu' : ''}"><i>${n}</i>${fmt(s.kg)}×${s.r}${prSets.has(i) ? svgUse('trophy', 12, 'tro') : ''}</span>`;
+  }).join('');
+  const fresh = [];
+  const prRow = Object.entries(prs).map(([t, i]) => {
+    const key = `${t}:${i}`, isNew = !shownPrs.has(key);
+    if (isNew) fresh.push(PR_LABEL[t]);
+    return `<span class="prc${isNew ? ' new' : ''}">${svgUse('trophy', 12)}Set ${i}: ${PR_LABEL[t]}</span>`;
+  }).join('');
+  shownPrs = new Set(Object.entries(prs).map(([t, i]) => `${t}:${i}`));
+  let body;
+  if (a >= 0) {
+    const s = sets[a], last = LAST[Math.min(a, LAST.length - 1)];
+    body = `<div class="aset"><div class="atop"><span class="stb">${a}</span><div><b>Set ${a}</b><small>${doneN - 1} done · ${planned - 1} planned</small></div></div>
+      <div class="sug"><div><small>Last</small><b class="num">${last}</b></div><span class="mbtn">Use</span></div>
+      <div class="sins"><div class="sf"><small>kg</small><div class="stp"><button type="button" data-k="kg" data-d="-2.5" aria-label="Less weight">−</button><span>${fmt(s.kg)}</span><button type="button" data-k="kg" data-d="2.5" aria-label="More weight">+</button></div></div>
+      <div class="sf"><small>Reps</small><div class="stp"><button type="button" data-k="r" data-d="-1" aria-label="Fewer reps">−</button><span>${s.r}</span><button type="button" data-k="r" data-d="1" aria-label="More reps">+</button></div></div></div>
+      <button class="cset" type="button" id="cset">Complete set</button></div>`;
+  } else {
+    body = `<div class="aset" style="text-align:center"><small class="muted" style="font-weight:600">Target met</small><button class="cset" type="button" id="cset" style="background:var(--panel-2);color:var(--text);border:1px solid var(--line)">Start over</button></div>`;
+  }
+  $('excard').innerHTML = `<div class="exh"><span class="exi">1</span><h4>Bench Press (Barbell)</h4><span class="sc">${doneN - 1}/${planned - 1}</span></div>
+    <div class="chips">${chips}</div><div class="prs" aria-live="polite">${prRow}</div>${body}`;
+  return fresh;
+};
+$('excard').addEventListener('click', e => {
+  const st = e.target.closest('.stp button');
+  if (st) {
+    const s = sets[sets.findIndex(x => !x.done)];
+    if (st.dataset.k === 'kg') s.kg = Math.max(2.5, s.kg + +st.dataset.d); else s.r = Math.max(1, s.r + +st.dataset.d);
+    drawLogger(); return;
+  }
+  if (!e.target.closest('#cset')) return;
+  const a = sets.findIndex(s => !s.done);
+  if (a < 0) { sets = START(); shownPrs = new Set(['e1rm:2', 'set_volume:2']); drawLogger(); startRest(54); return; }
+  const s = sets[a]; s.done = true;
+  if (sets.length < 6) sets.push({ type: 'normal', kg: s.kg, r: s.r, done: false });
+  const fresh = drawLogger();
+  if (fresh.length) toast(`New record: ${fresh[0]}${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ''}`);
+  startRest(90);
+});
+
+/* rest dock */
+let total = 90, left = 54, tmr = null, toastT = 0;
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const showRest = () => {
+  $('rdock').classList.toggle('off', left <= 0);
+  $('rt').textContent = mmss(Math.max(0, left));
+  $('ring').style.setProperty('--p', (total ? left / total * 100 : 0) + '%');
+};
+const startRest = s => { total = Math.max(90, s); left = s; showRest(); if (!tmr && !still) tmr = setInterval(() => { if (left > 0) { left--; showRest(); } }, 1000); };
+$('rm').addEventListener('click', () => { left = Math.max(0, left - 15); showRest(); });
+$('rp').addEventListener('click', () => { left += 15; total = Math.max(total, left); showRest(); });
+$('rs').addEventListener('click', () => { left = 0; showRest(); });
+const toast = msg => {
+  const t = $('toast');
+  t.innerHTML = svgUse('trophy', 14, 'tro') + '<span></span>';
+  t.lastChild.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 2600);
+};
+drawLogger();
+startRest(54);
+
+/* workout clock */
+let secs = 42 * 60 + 18;
+if (!still) setInterval(() => { secs++; $('clock').textContent = mmss(secs); }, 1000);
+
+/* hero coach card (paid add-on) */
+const fy = $('fy'), fn = $('fn'), fwhy = $('fwhy'), fwhy0 = fwhy.textContent;
+fy.addEventListener('click', () => { fwhy.textContent = 'Opening the logger with bench at 65 kg × 6 and the rest of Push A.'; fy.textContent = 'Started'; fn.textContent = 'Undo'; });
+fn.addEventListener('click', () => {
+  if (fn.textContent === 'Undo') { fwhy.textContent = fwhy0; fy.textContent = 'Start workout'; fn.textContent = 'Dismiss'; }
+  else { fwhy.textContent = 'Dismissed. Your routine keeps 62.5 kg.'; fn.textContent = 'Undo'; }
+});
+
+/* ---------- coach chat (paid add-on) ---------- */
+const msgs = $('msgs');
+const R = {
+  month: '14 workouts this month, two more than last month. Bench and rows both set records and your average session effort was 6 of 10.',
+  neglect: "Hamstrings and calves. They're untrained for 9 and 12 days, while chest has had 36 sets in four weeks. Start the week with Romanian deadlifts and calf raises.",
+  stall: "Bench hasn't stalled: your best 1RM is up from 70 to 79.2 kg in 12 weeks. Squats have been flat for 5 weeks at effort 5 of 5, so a lighter week may help.",
+};
+const addMsg = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
+document.querySelectorAll('.cprompts button').forEach(b => b.addEventListener('click', () => {
+  addMsg('cm u', b.textContent);
+  b.remove();
+  const w = addMsg('cm a wait', 'Thinking…');
+  setTimeout(() => {
+    w.className = 'cm a'; w.textContent = R[b.dataset.q];
+    msgs.scrollTop = msgs.scrollHeight;
+    if (!document.querySelector('.cprompts button')) $('chipl').textContent = 'In the app, the coach answers questions about your own training.';
+  }, still ? 0 : 700);
+}));
+$('acc').addEventListener('click', e => { const b = e.currentTarget; b.textContent = 'Applied to this week'; b.disabled = true; });
+
+/* ---------- records step chart ---------- */
+const months = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+const heavy = [47.5, 50, 50, 52.5, 55, 55, 57.5, 57.5, 60, 60, 62.5, 62.5];
+const sc = $('stepc');
+const drawStep = () => {
+  const W = sc.clientWidth, H = sc.clientHeight; if (!W || !H) return;
+  const nar = W < 520, L = 40, Rm = 14, T = 30, B = 30, w = W - L - Rm, h = H - T - B, n = heavy.length;
+  const x = i => L + i * w / n, y = v => T + h - (v - 40) / 25 * h;
+  let d = `M${x(0)},${y(heavy[0])}`;
+  heavy.forEach((v, i) => { d += `H${x(i + 1)}`; if (i < n - 1) d += `V${y(heavy[i + 1])}`; });
+  let g = '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".3"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".02"/></linearGradient></defs>';
+  [45, 50, 55, 60, 65].forEach(v => { g += `<line x1="${L}" x2="${L + w}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; });
+  g += `<path d="${d}V${T + h}H${x(0)}Z" fill="url(#sg)"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`;
+  g += `<text x="${x(0) + 6}" y="${y(heavy[0]) + 20}" style="fill:var(--text)">${fmt(heavy[0])} kg</text>`;
+  heavy.forEach((v, i) => {
+    if (!i || v <= heavy[i - 1]) return;
+    g += `<circle cx="${x(i)}" cy="${y(v)}" r="6" fill="var(--pr)" stroke="var(--panel)" stroke-width="2.5"/>`;
+    if (!nar || i === 10) g += `<text x="${x(i)}" y="${y(v) - 13}" text-anchor="middle" style="fill:var(--text)">${fmt(v)}</text>`;
+  });
+  months.forEach((m, i) => { if (!nar || i % 3 === 0) g += `<text x="${x(i) + w / n / 2}" y="${H - 8}" text-anchor="middle">${m}</text>`; });
+  sc.innerHTML = g;
+};
+new ResizeObserver(drawStep).observe(sc);
+
+/* ---------- body map: Volume, Recovery, Untrained ---------- */
+const BASE = [
+  ['e', { cx: 100, cy: 34, rx: 19, ry: 23 }], ['r', { x: 92, y: 52, width: 16, height: 18, rx: 5 }],
+  ['p', { d: 'M62 76Q100 62 138 76L142 122Q134 170 127 214H73Q66 170 58 122Z' }],
+  ['p', { d: 'M73 208H127Q131 236 118 248L100 252L82 248Q69 236 73 208Z' }],
+  ['e', { cx: 50, cy: 138, rx: 13, ry: 34 }], ['e', { cx: 150, cy: 138, rx: 13, ry: 34 }],
+  ['e', { cx: 44, cy: 202, rx: 10, ry: 30 }], ['e', { cx: 156, cy: 202, rx: 10, ry: 30 }],
+  ['e', { cx: 41, cy: 240, rx: 8, ry: 10 }], ['e', { cx: 159, cy: 240, rx: 8, ry: 10 }],
+  ['e', { cx: 84, cy: 292, rx: 18, ry: 56 }], ['e', { cx: 116, cy: 292, rx: 18, ry: 56 }],
+  ['e', { cx: 85, cy: 372, rx: 12, ry: 34 }], ['e', { cx: 115, cy: 372, rx: 12, ry: 34 }],
+  ['e', { cx: 84, cy: 410, rx: 13, ry: 6 }], ['e', { cx: 116, cy: 410, rx: 13, ry: 6 }],
+];
+const FRONT = [
+  ['shoulders', 'e', { cx: 60, cy: 90, rx: 16, ry: 15 }], ['shoulders', 'e', { cx: 140, cy: 90, rx: 16, ry: 15 }],
+  ['chest', 'p', { d: 'M70 84Q84 77 98 81V116Q84 123 70 112Q65 98 70 84Z' }], ['chest', 'p', { d: 'M130 84Q116 77 102 81V116Q116 123 130 112Q135 98 130 84Z' }],
+  ['biceps', 'e', { cx: 52, cy: 136, rx: 10, ry: 22 }], ['biceps', 'e', { cx: 148, cy: 136, rx: 10, ry: 22 }],
+  ['core', 'r', { x: 84, y: 124, width: 32, height: 84, rx: 11 }],
+  ['quads', 'e', { cx: 84, cy: 288, rx: 14, ry: 44 }], ['quads', 'e', { cx: 116, cy: 288, rx: 14, ry: 44 }],
+  ['calves', 'e', { cx: 85, cy: 370, rx: 9, ry: 25 }], ['calves', 'e', { cx: 115, cy: 370, rx: 9, ry: 25 }],
+];
+const BACK = [
+  ['back', 'p', { d: 'M84 62H116L134 80L100 106L66 80Z' }],
+  ['shoulders', 'e', { cx: 60, cy: 90, rx: 16, ry: 15 }], ['shoulders', 'e', { cx: 140, cy: 90, rx: 16, ry: 15 }],
+  ['back', 'p', { d: 'M70 88L98 110V176Q84 180 77 168Q66 130 70 88Z' }], ['back', 'p', { d: 'M130 88L102 110V176Q116 180 123 168Q134 130 130 88Z' }],
+  ['triceps', 'e', { cx: 50, cy: 136, rx: 10, ry: 23 }], ['triceps', 'e', { cx: 150, cy: 136, rx: 10, ry: 23 }],
+  ['back', 'r', { x: 86, y: 180, width: 28, height: 26, rx: 8 }],
+  ['glutes', 'e', { cx: 88, cy: 230, rx: 15, ry: 18 }], ['glutes', 'e', { cx: 112, cy: 230, rx: 15, ry: 18 }],
+  ['hamstrings', 'e', { cx: 85, cy: 296, rx: 13, ry: 40 }], ['hamstrings', 'e', { cx: 115, cy: 296, rx: 13, ry: 40 }],
+  ['calves', 'e', { cx: 85, cy: 366, rx: 11, ry: 28 }], ['calves', 'e', { cx: 115, cy: 366, rx: 11, ry: 28 }],
+];
+const tagOf = t => t === 'e' ? 'ellipse' : t === 'r' ? 'rect' : 'path';
+const shape = (t, a, extra) => `<${tagOf(t)} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')} ${extra}/>`;
+const baseSvg = BASE.map(([t, a]) => shape(t, a, 'class="bd"')).join('');
+$('bf').innerHTML = baseSvg + FRONT.map(([m, t, a]) => shape(t, a, `class="mus" data-m="${m}"`)).join('') + '<path class="abs" d="M86 145H114M86 166H114M86 187H114M100 128V204"/>';
+$('bb').innerHTML = baseSvg + BACK.map(([m, t, a]) => shape(t, a, `class="mus" data-m="${m}"`)).join('');
+const MUS = [['chest', 'Chest', 36, 1], ['back', 'Back', 30, 3], ['shoulders', 'Shoulders', 24, 1], ['biceps', 'Biceps', 14, 3], ['triceps', 'Triceps', 18, 1],
+  ['core', 'Core', 12, 2], ['quads', 'Quads', 26, 5], ['hamstrings', 'Hamstrings', 16, 9], ['glutes', 'Glutes', 20, 5], ['calves', 'Calves', 6, 12]];
+const LEG = {
+  vol: 'Shaded by share of working sets in the last 4 weeks.',
+  rec: 'Darker means trained more recently; pale muscles have had time to recover.',
+  cold: 'Amber marks muscles untrained for 7 days or more.',
+};
+let mode = 'vol';
+const look = ([, , s, d]) => {
+  if (mode === 'vol') { const p = Math.round(s / 36 * 100); return [`color-mix(in srgb,var(--accent) ${p}%,var(--m0))`, p, `${s} sets`]; }
+  if (mode === 'rec') { const p = Math.max(12, 100 - d * 14); return [`color-mix(in srgb,var(--accent) ${p}%,var(--m0))`, p, d === 1 ? '1 day ago' : `${d} days ago`]; }
+  return d >= 7 ? ['var(--warn)', Math.min(100, d / 12 * 100), `${d} days`] : ['var(--m0)', d / 12 * 100, `${d} days`];
+};
+const renderMM = () => {
+  const by = Object.fromEntries(MUS.map(m => [m[0], look(m)]));
+  document.querySelectorAll('.mus').forEach(el => { el.style.fill = by[el.dataset.m][0]; });
+  const order = [...MUS].sort((a, b) => mode === 'vol' ? b[2] - a[2] : mode === 'rec' ? a[3] - b[3] : b[3] - a[3]);
+  $('mlist').innerHTML = order.map(m => { const [c, p, v] = by[m[0]]; return `<div class="ml" data-m="${m[0]}"><span>${m[1]}</span><span class="t"><i style="width:${p}%;background:${c}"></i></span><span class="num">${v}</span></div>`; }).join('');
+  $('mleg').textContent = LEG[mode];
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+};
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; renderMM(); }));
+const hl = (m, on) => document.querySelectorAll(`[data-m="${m}"]`).forEach(el => el.classList.toggle('hl', on));
+const over = on => e => { const t = e.target.closest('[data-m]'); if (t) hl(t.dataset.m, on); };
+['mlist', 'bf', 'bb'].forEach(id => { $(id).addEventListener('mouseover', over(true)); $(id).addEventListener('mouseout', over(false)); });
+renderMM();
+
+/* sparkline and year heatmap */
+const e1s = [70, 71.2, 71, 72.5, 73.3, 73, 74.6, 75, 76, 75.4, 77.5, 79.2];
+$('spk').innerHTML = `<path d="${e1s.map((v, i) => `${i ? 'L' : 'M'}${(i / 11 * 300).toFixed(1)},${(58 - (v - 69) / 11 * 52).toFixed(1)}`).join('')}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0,55 L300,8" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke" fill="none"/>`;
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+let cells = '';
+for (let i = 0; i < 364; i++) {
+  const day = i % 7, r = rnd();
+  const on = [0, 1, 3, 5].includes(day) ? r < 0.78 : r < 0.1;
+  cells += on ? `<i class="l${1 + Math.floor(rnd() * 3)}"></i>` : '<i></i>';
+}
+$('yh').innerHTML = cells;
+
+/* ---------- trainer tablet ---------- */
+const av = n => `<span class="av">${n[0]}</span>`;
+$('tcheck').innerHTML = [['Sana R.', 'Last workout 8 days ago'], ['Kabir N.', 'Last workout 11 days ago'], ['Dev P.', 'No workouts yet']]
+  .map(([n, s]) => `<div class="crow">${av(n)}<span><b>${n}</b><small>${s}</small></span><span class="bdg mut">Open</span></div>`).join('');
+$('tfeed').innerHTML = [['Priya S.', 'Push day · 54 min · 2 records', 'Vikram'], ['Arjun M.', 'Legs B · 61 min', 'Arjun'], ['Rahul D.', 'Pull day · 48 min · 1 record', 'Asha'], ['Meera K.', '5 km run · 31 min', 'Meera']]
+  .map(([n, s, by]) => `<div class="crow">${av(n)}<span><b>${n}</b><small>${s}</small></span><span class="bdg mut">by ${by}</span></div>`).join('');
+
+/* ---------- trainer roster ---------- */
+const roster = [
+  ['Priya S.', 'Signed up', 'Vikram', 'Today', 12, '', '2 records this week'],
+  ['Arjun M.', 'No login', 'Vikram', 'Today', 9, '', 'On track'],
+  ['Rahul D.', 'Signed up', 'Asha', 'Yesterday', 14, '', 'On track'],
+  ['Meera K.', 'Signed up', 'Vikram', 'Yesterday', 4, '', 'On track'],
+  ['Kabir N.', 'No login', 'Rohan', '11 days ago', 1, 'w', 'Needs a check-in'],
+  ['Sana R.', 'Signed up', 'Vikram', '8 days ago', 2, 'w', 'Needs a check-in'],
+];
+let rf = 'all';
+const drawRoster = () => {
+  const rows = roster.filter(r => rf === 'all' || (rf === 'mine' ? r[2] === 'Vikram' : r[5] === 'w'));
+  $('rbody').innerHTML = rows.map(([n, acct, tr, last, c, st, stt]) => `<tr><td data-l="Client"><span class="who">${av(n)}${n}</span></td><td data-l="Account"><span class="bdg${acct === 'No login' ? ' mut' : ''}">${acct}</span></td><td data-l="Trainer">${tr}</td><td data-l="Last workout">${last}</td><td data-l="30 days" class="n">${c}</td><td data-l="Status">${st ? `<span class="bdg warn">${stt}</span>` : stt.includes('record') ? `<span style="color:var(--pr);font-weight:600">${svgUse('trophy', 13)} ${stt}</span>` : `<span class="muted">${stt}</span>`}</td></tr>`).join('');
+  document.querySelectorAll('#rtabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === rf)));
+};
+document.querySelectorAll('#rtabs button').forEach(b => b.addEventListener('click', () => { rf = b.dataset.f; drawRoster(); }));
+drawRoster();
+
+/* ---------- trainer review queue (paid add-on) ---------- */
+const queue = [
+  ['Priya S.', 'Next session targets', 'Bench 65 kg × 6. Two top sets of 62.5 × 8 at effort 3 of 5.'],
+  ['Sana R.', 'Plan my week', 'Three 30-minute sessions: no workout in 8 days and her last three sessions ran short.'],
+  ['Meera K.', 'Swap stale exercises', "Romanian deadlifts in place of leg curls; she's done leg curls for 14 weeks."],
+  ['Arjun M.', 'Next session targets', 'Squats at 80% for a week: effort 5 of 5 three sessions running.'],
+];
+$('qlist').innerHTML = queue.map(([n, kind, why], i) => `<div class="qi" data-i="${i}">${av(n)}<div><b>${kind} · ${n}</b><small>Asked by Vikram · today</small><p>${why}</p><div class="qa"><button type="button" class="y" data-a="ok">Approve</button><button type="button" data-a="edit">Edit</button><button type="button" data-a="no">Reject</button></div></div></div>`).join('');
+let waiting = queue.length;
+$('qlist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const item = b.closest('.qi'), first = queue[+item.dataset.i][0].split(' ')[0];
+  const s = document.createElement('span');
+  s.className = 'qdone';
+  s.textContent = b.dataset.a === 'ok' ? `Approved · ${first} can see it now` : b.dataset.a === 'edit' ? `Edited and approved for ${first}` : 'Rejected';
+  item.querySelector('.qa').replaceChildren(s);
+  item.classList.add('done');
+  waiting -= 1;
+  $('qn').textContent = String(waiting);
+  if (!waiting) $('qsub').textContent = 'All caught up';
+});
+
+/* copy buttons */
+const copier = (btn, text, label) => btn.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch (e) { btn.textContent = 'Select and copy'; }
+  setTimeout(() => { btn.textContent = label; }, 1800);
+});
+copier($('copy'), 'docker compose up -d --build', 'Copy');
+copier($('gcopy'), $('glink').textContent, 'Copy link');
+
+/* ---------- persona routing: #lifters, #trainers and l-/t- section links ---------- */
+const VIEWS = { lifters: 'l', trainers: 't' };
+const setView = v => {
+  document.body.dataset.v = v;
+  document.querySelectorAll('.psw a').forEach(a => {
+    if (a.getAttribute('href') === (v === 't' ? '#trainers' : '#lifters')) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+};
+const route = () => {
+  const h = location.hash.slice(1);
+  const v = VIEWS[h] || (/^t-/.test(h) ? 't' : /^l-/.test(h) ? 'l' : '');
+  if (!v) return;
+  const changed = document.body.dataset.v !== v;
+  setView(v);
+  if (VIEWS[h]) { if (changed) window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+  const el = document.getElementById(h);
+  if (el && changed) requestAnimationFrame(() => el.scrollIntoView({ behavior: 'instant' }));
+};
+setView(document.body.dataset.v || 'l');
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>

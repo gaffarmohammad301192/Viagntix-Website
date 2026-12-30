@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Storix: stock and sales for your shop · Vigantix</title>
+<meta name="description" content="Photograph a supplier's bill to receive stock, sell from a simple till, and see what to reorder. Every change is checked before it posts.">
+<meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" id="theme-color" content="#0f1419">
+<meta property="og:title" content="Storix · Stock and sales for your shop">
+<meta property="og:description" content="Photograph the bill to receive stock, sell from a simple till, see what to reorder.">
+<meta property="og:url" content="https://vigantix.in/storix">
+<link rel="canonical" href="https://vigantix.in/storix">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("wl-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<style>
+/* Same type, tokens and chrome as Benchmark — Storix accent is teal. */
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url("../benchmark/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url("../benchmark/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url("../benchmark/fonts/barlow-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url("../benchmark/fonts/barlow-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url("../benchmark/fonts/barlow-latin-600-normal.woff2") format("woff2")}
+
+:root,:root[data-theme=dark]{
+--bg:#0f1419;--bg-deep:#0a0e12;--bg-mid:#121820;--panel:#1a222c;--panel-2:#243040;
+--line:rgba(232,238,244,.12);--line-strong:rgba(232,238,244,.22);--text:#e8eef4;--muted:#8b9aab;
+--accent:#2dd4bf;--accent-ink:#062b27;--accent-soft:rgba(45,212,191,.16);--ok:#3dd68c;--warn:#f0b429;--danger:#f07178;
+--glow:rgba(45,212,191,.14);--amber:#fde7c7;--amber-ink:#fcd38d;--chip:#243040;
+--m0:#2a3542;--shadow:0 8px 24px rgba(0,0,0,.28);color-scheme:dark}
+:root[data-theme=light]{
+--bg:#ffffff;--bg-deep:#f7f8f9;--bg-mid:#fafbfc;--panel:#ffffff;--panel-2:#f3f5f7;
+--line:rgba(18,24,32,.1);--line-strong:rgba(18,24,32,.18);--text:#121820;--muted:#5a6a7a;
+--accent:#0f766e;--accent-ink:#fff;--accent-soft:rgba(15,118,110,.12);--ok:#15803d;--warn:#b45309;--danger:#dc2626;
+--glow:rgba(15,118,110,.08);--amber:#fde7c7;--amber-ink:#8a4b0b;--chip:#f3f5f7;
+--m0:#e8ecf0;--shadow:0 8px 24px rgba(18,24,32,.06);color-scheme:light}
+.night{--n-bg:#0a0e12;--n-panel:#121820;--n-panel-2:#1a222c;--n-line:rgba(232,238,244,.12);--n-text:#e8eef4;--n-muted:#8b9aab;--n-accent:#2dd4bf;
+  background:radial-gradient(900px 480px at 85% -5%,rgba(45,212,191,.16) 0%,transparent 55%),linear-gradient(160deg,#0f1419 0%,#0a0e12 60%,#121820 100%);color:var(--n-text)}
+:root{--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI",sans-serif}
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;overflow-x:clip;width:100%}
+body{margin:0;overflow-x:clip;width:100%;max-width:100%;background:radial-gradient(900px 480px at 85% -5%,var(--glow) 0%,transparent 55%),linear-gradient(160deg,var(--bg) 0%,var(--bg-deep) 55%,var(--bg-mid) 100%);background-color:var(--bg);color:var(--text);font:400 17px/1.55 var(--body);font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font-family:inherit}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;letter-spacing:.01em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6.6vw,88px);line-height:.96;text-transform:uppercase}
+h1 span{display:block}
+h2{font-size:clamp(32px,4vw,54px);line-height:1}
+h3{font-size:22px;line-height:1.15}
+p{margin:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(64px,8vw,112px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band.alt{background:color-mix(in srgb,var(--bg-mid) 70%,transparent)}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:48px}
+.eyebrow{font:600 15px/1 var(--display);letter-spacing:.04em;color:var(--accent);margin-bottom:12px;text-transform:uppercase;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.night .eyebrow{color:var(--n-accent)}
+.lede{font-size:18px;color:var(--muted);max-width:56ch}
+.night .lede{color:var(--n-muted)}
+.head .lede{justify-self:end}
+.muted{color:var(--muted)}.small{font-size:14px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:8px;font:700 18px/1 var(--display);letter-spacing:.02em;text-decoration:none;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;transition:transform .08s,background-color .15s,border-color .15s;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{border-color:var(--text)}
+.night .btn.primary{background:var(--n-accent);border-color:var(--n-accent);color:#062b27}.night .btn.primary:hover{border-color:#fff}
+.night .btn.ghost{background:transparent;border-color:rgba(232,238,244,.28);color:var(--n-text)}.night .btn.ghost:hover{border-color:var(--n-text)}
+
+/* Vigantix parent bar */
+.vx{background:#0b1120;color:#9aa8c0;padding-inline:max(5vw,16px);border-bottom:1px solid rgba(232,238,246,.1);font:600 14px/1 var(--display);letter-spacing:.02em}
+.vxin{display:flex;align-items:center;gap:10px;min-height:38px}
+.vx a{color:inherit;text-decoration:none}.vx a:hover{color:#e8eef6}
+.vx .vxm{color:#e8eef6;font-weight:700;letter-spacing:.01em;display:inline-flex;align-items:center;gap:6px}
+.vx .vxs{opacity:.5}
+.vxi{height:14px;width:auto;display:block}.vxi-l{display:none}
+:root[data-theme=light] .vxi-l{display:block}:root[data-theme=light] .vxi-d{display:none}
+.vx .vxr{margin-left:auto}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:30;background:rgba(10,14,18,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#e8eef4;border-bottom:1px solid rgba(232,238,244,.1);padding-inline:max(5vw,16px)}
+.navin{display:flex;align-items:center;gap:20px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:700 26px/1 var(--display);letter-spacing:.01em;text-decoration:none;white-space:nowrap;color:inherit}
+.logo em{font-style:normal;color:#2dd4bf}
+.logo img{width:32px;height:32px;display:block;border-radius:8px}
+.links{display:flex;gap:24px;margin-left:auto;font:600 17px/1 var(--display);letter-spacing:.02em;align-items:center}
+.links a{text-decoration:none;color:#8b9aab}.links a:hover{color:#fff}
+.tog{width:44px;height:44px;flex:none;border-radius:8px;border:1px solid rgba(232,238,244,.16);background:transparent;color:#e8eef4;display:grid;place-items:center;cursor:pointer}
+.tog:hover{border-color:#8b9aab}
+.tog .moon{display:none}:root[data-theme=light] .tog .sun{display:none}:root[data-theme=light] .tog .moon{display:block}
+.nav .btn{min-height:44px;padding:0 18px;font-size:17px;background:#2dd4bf;border-color:#2dd4bf;color:#062b27}
+
+/* hero */
+.hero{overflow:hidden}
+.htop{padding:clamp(48px,6vw,88px) max(5vw,16px) 0}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;margin-top:32px}
+.plat{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;padding:0;list-style:none;font:600 16px/1.2 var(--display);letter-spacing:.02em;color:var(--n-muted)}
+.plat li{display:flex;align-items:center;gap:7px;white-space:nowrap}.plat svg{color:#3dd68c;flex:none}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.stagebg{position:relative;margin-top:clamp(40px,5vw,72px);padding-inline:max(5vw,16px);padding-bottom:clamp(48px,6vw,80px)}
+.stagebg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(232,238,244,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(232,238,244,.05) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+.stagebg::after{content:"";position:absolute;inset:12% 0 0;background:radial-gradient(closest-side,rgba(45,212,191,.2),transparent);pointer-events:none}
+.stage{position:relative;z-index:1;width:100%;max-width:min(420px,100%);margin:0 auto}
+
+.phone{background:#05080b;box-shadow:0 50px 90px -30px rgba(0,0,0,.7),inset 0 0 0 1.5px rgba(255,255,255,.1);border-radius:46px;padding:10px}
+.scr{border-radius:37px;overflow:hidden;background:var(--bg);color:var(--text);font-size:13px;line-height:1.4;padding:10px 12px 14px}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 4px;font-weight:600;font-size:12px}
+.ph-head{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 10px;border-bottom:1px solid var(--line);font:700 18px/1 var(--display)}
+.ph-head span{font:600 12px/1 var(--body);color:var(--muted)}
+.bill{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0}
+.bill i{width:34px;height:42px;border-radius:5px;background:var(--panel-2);border:1px solid var(--line);flex:none;background-image:repeating-linear-gradient(var(--line) 0 2px,transparent 2px 7px);background-size:70% 100%;background-repeat:no-repeat;background-position:50% 6px}
+.bill strong{display:block;font-size:13px}.bill small{color:var(--muted);font-size:11px}
+.row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line);font-size:12.5px}
+.row .ok{width:20px;height:20px;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+.row .q{background:color-mix(in srgb,var(--warn) 18%,var(--panel));color:var(--warn)}
+.row div{flex:1;min-width:0}.row div small{display:block;color:var(--muted);font-size:10.5px}
+.row b{font-variant-numeric:tabular-nums}
+.ph-bar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:12px 14px;font:700 15px/1 var(--display)}
+
+.nums{padding:28px max(5vw,16px);border-block:1px solid var(--line);background:color-mix(in srgb,var(--panel) 55%,transparent)}
+.ngrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.ngrid div{min-width:0}
+.ngrid b{display:block;font:700 28px/1 var(--display);letter-spacing:.01em;margin-bottom:6px}
+.ngrid span{display:block;color:var(--muted);font-size:14px;line-height:1.3}
+
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.feat .ic{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:14px}
+.feat h3{margin:0 0 8px}.feat p{color:var(--muted);font-size:15.5px}
+
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.split.rev > :first-child{order:2}
+.split h2{margin-bottom:14px}
+.split > div > p{color:var(--muted);margin-bottom:12px;font-size:17px}
+.ticks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.ticks li{display:flex;gap:10px;align-items:flex-start;color:var(--text)}
+.ticks li::before{content:"";width:18px;height:18px;flex:none;margin-top:3px;border-radius:999px;background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232dd4bf' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E");background-size:12px;background-repeat:no-repeat;background-position:center}
+:root[data-theme=light] .ticks li::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12l5 5L19 7'/%3E%3C/svg%3E")}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.grid-mock .tabs{display:flex;gap:6px;padding:14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.grid-mock .tabs span{padding:5px 12px;border-radius:999px;border:1px solid var(--line);font:600 13px/1 var(--display);letter-spacing:.02em;color:var(--muted)}
+.grid-mock .tabs span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.gm{display:grid;grid-template-columns:1.5fr repeat(3,1fr);font-size:13px}
+.gm > div{padding:10px 12px;border-top:1px solid var(--line)}
+.gm .h{color:var(--muted);font-weight:600;font-size:12px;background:var(--panel-2);border-top:0}
+.gm .p{font-weight:650}.gm .n{color:var(--muted)}
+.gm .c{display:block;background:var(--accent-soft);border-radius:8px;padding:6px 8px;line-height:1.25}
+.gm .c small{display:block;color:var(--muted);font-size:11px}
+.gm .c.np{background:color-mix(in srgb,var(--warn) 16%,var(--panel))}
+.gm .c.np small{color:var(--warn);font-weight:600}
+
+.till{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.till div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:13px;min-height:92px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.till div b{line-height:1.2;font:700 15px/1.15 var(--display)}.till div small{color:var(--muted);font-size:11.5px;margin-top:4px}
+.till div em{font-style:normal;font-weight:750;margin-top:auto;color:var(--accent)}
+.till div.in{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),var(--shadow)}
+
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.steps li::before{counter-increment:s;content:counter(s);display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 16px/1 var(--display);margin-bottom:14px}
+.steps h3{margin:0 0 8px}.steps p{margin:0;color:var(--muted);font-size:15px}
+
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.role{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.role h3{margin:0 0 14px}
+
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.trust > div{border-left:3px solid var(--accent);padding:4px 0 4px 16px}
+.trust h3{margin:0 0 6px;font-size:20px}.trust p{margin:0;color:var(--muted);font-size:15.5px}
+
+.fq{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin-top:28px}
+.fqh{margin-bottom:8px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+details summary{cursor:pointer;font:650 17px/1.3 var(--display);letter-spacing:.01em;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--muted);font-weight:400;font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
+
+.cta.band{padding-block:clamp(56px,7vw,96px)}
+.ctag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.ctag h2{margin-bottom:12px}
+.ctag .lede{margin-bottom:22px}
+.bigring{width:clamp(140px,18vw,200px);aspect-ratio:1;border-radius:999px;border:2px solid rgba(232,238,244,.18);display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,rgba(45,212,191,.28),transparent 60%)}
+.bigring b{font:700 clamp(42px,5vw,64px)/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+
+footer{padding:56px max(5vw,16px) 40px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg-deep) 80%,transparent)}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+.fg .logo{margin-bottom:12px}
+.fg p{color:var(--muted);font-size:15px;max-width:36ch}
+.fg b{display:block;font:700 16px/1 var(--display);letter-spacing:.02em;margin-bottom:12px}
+.fg a{display:block;text-decoration:none;padding:5px 0;font-size:15px;color:var(--muted)}
+.fg a:hover{color:var(--text)}
+.fg .logo{color:var(--text)}
+.fb{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+@media (max-width:1100px){
+  .ngrid{grid-template-columns:repeat(3,1fr)}
+  .feats{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .trust{grid-template-columns:1fr 1fr}
+  .fg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .head,.split,.hrow,.ctag,.fq,.roles{grid-template-columns:1fr}
+  .head .lede,.hrow .ctas{justify-self:start}
+  .split.rev > :first-child{order:0}
+  .links{display:none}
+  .nav .btn{display:none}
+}
+@media (max-width:640px){
+  .ngrid,.feats,.steps,.trust,.till{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+  .fg{grid-template-columns:1fr}
+  .logo span{display:none}
+  .bigring{display:none}
+  h1{font-size:clamp(34px,9vw,48px)}
+  .htop{padding-top:clamp(28px,6vw,48px)}
+  .phone{border-radius:32px;padding:8px}
+  .scr{border-radius:26px}
+}
+
+/* Sticky mobile CTA — stays on screen while scrolling */
+.mdock{display:none}
+@media (max-width:900px){
+  .mdock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;gap:10px;align-items:center;
+    padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));
+    background:rgba(10,14,18,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid rgba(232,238,244,.14);box-shadow:0 -12px 32px rgba(0,0,0,.35)}
+  .mdock .btn{flex:1;min-height:48px;font-size:17px}
+  .mdock .btn.ghost{background:transparent;border-color:rgba(232,238,244,.28);color:#e8eef4}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .plat li{white-space:normal}
+  .btn{white-space:normal;text-align:center}
+  .vxin{flex-wrap:wrap;row-gap:4px;padding-block:6px;min-height:auto}
+  .gm{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));font-size:12px}
+  .gm .h:nth-child(4),.gm > div:nth-child(4n){display:none}
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+</svg>
+
+<div class="vx">
+  <div class="wrap vxin">
+    <a class="vxm" href="../index.html"><img class="vxi vxi-d" src="../brand/vigantix-mark-dark.png?v=2" alt="" width="516" height="291"><img class="vxi vxi-l" src="../brand/vigantix-mark.png?v=2" alt="" width="516" height="291">Vigantix</a><span class="vxs">/</span><a href="../index.html#products">Products</a><span class="vxs">/</span><span>Storix</span>
+    <a class="vxr" href="../index.html#products">All products</a>
+  </div>
+</div>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap navin">
+    <a class="logo" href="#"><img src="icon.svg" alt="" width="32" height="32"><span>Sto<em>rix</em></span></a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#catalog">Catalog</a>
+      <a href="#till">Till</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">Questions</a>
+    </div>
+    <button class="tog" id="tog" type="button" aria-label="Switch light or dark mode"><svg class="sun" width="19" height="19"><use href="#i-sun"/></svg><svg class="moon" width="19" height="19"><use href="#i-moon"/></svg></button>
+    <a class="btn" href="https://storix.vigantix.in/signup">Start your shop</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero night" id="top">
+  <div class="htop">
+    <div class="wrap">
+      <div class="eyebrow">For namkeen, sweets, bakery and grocery shops</div>
+      <h1><span>Stock and sales</span> <span>for your shop,</span> <span>from your phone.</span></h1>
+      <div class="hrow">
+        <div>
+          <p class="lede">Photograph a supplier’s bill to receive stock. Sell from a simple till. See what to reorder, what is expiring and what has no price yet. Every change is checked before it posts.</p>
+          <ul class="plat">
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Runs in the phone’s browser</li>
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>Nothing to install</li>
+            <li><svg width="16" height="16"><use href="#i-check"/></svg>One database per shop</li>
+          </ul>
+        </div>
+        <div class="ctas">
+          <a class="btn primary" href="https://storix.vigantix.in/signup">Start your shop</a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stagebg">
+    <div class="stage">
+      <div class="phone" role="img" aria-label="Storix on a phone: a supplier bill read into lines, four ready and one waiting for a choice">
+        <div class="scr">
+          <div class="sb"><span>9:41</span><span>●●●</span></div>
+          <div class="ph-head">Stock in <span>Demo Kitchen</span></div>
+          <div class="bill"><i></i><div><strong>Bill read from the photo</strong><small>5 lines · supplier found on the bill</small></div></div>
+          <div class="row"><span class="ok">✓</span><div>Palli Chikki 100g<small>12 packs × ₹20</small></div><b>₹240</b></div>
+          <div class="row"><span class="ok">✓</span><div>Kara Boondi 250g<small>bill says 2 kg → 8 packs</small></div><b>₹360</b></div>
+          <div class="row"><span class="ok">✓</span><div>Mixture 250g<small>1 box = 12 packs, remembered</small></div><b>₹900</b></div>
+          <div class="row"><span class="ok">✓</span><div>Sakinalu 250g<small>1 kg → 4 packs</small></div><b>₹220</b></div>
+          <div class="row"><span class="ok q">?</span><div>Dragon fruit jam · 3 jar<small>Not in the catalog: add or skip</small></div><b>₹450</b></div>
+          <div class="ph-bar"><span>4 ready · 1 needs you</span><span>Post</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="nums" aria-label="Key numbers">
+  <div class="wrap ngrid">
+    <div><b>Photo</b><span>to receive a bill</span></div>
+    <div><b>FEFO</b><span>oldest stock sold first</span></div>
+    <div><b>1 tap</b><span>to add a product to the till</span></div>
+    <div><b>Draft</b><span>checked before it posts</span></div>
+    <div><b>Own DB</b><span>per shop, nightly backup</span></div>
+    <div><b>CSV</b><span>export whenever you like</span></div>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Features</div>
+        <h2>Everything the counter needs, nothing it doesn’t</h2>
+      </div>
+      <p class="lede">Built with shopkeepers who buy in boxes and kilos and sell in 250 g packets.</p>
+    </div>
+    <div class="feats">
+      <article class="feat">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <h3>Snap the bill</h3>
+        <p>Take a photo of the supplier’s bill. Each line is matched to your products; you only answer the lines that don’t match.</p>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg></div>
+        <h3>Products × packs</h3>
+        <p>One row per product, one column per pack size. Stock and price for every pack on one screen, with a + to add stock from the cell.</p>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h2l2.4 10h10.2L20 8H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></div>
+        <h3>A real till</h3>
+        <p>Tap products, adjust quantities, charge and post. Scan barcodes with the phone camera. Oldest stock is sold first.</p>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg></div>
+        <h3>Ready for you</h3>
+        <p>Home shows what needs doing: packs to reorder from each supplier, batches about to expire, packs without a price.</p>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h3>Packets and weights, clear</h3>
+        <p>A bill in kilos becomes packets automatically when the pack size divides evenly: 2 kg of a 250 g product is 8 packets.</p>
+      </article>
+      <article class="feat">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V10M9 20V4M15 20v-7M21 20V8"/></svg></div>
+        <h3>Reports that add up</h3>
+        <p>Stock value, sales and profit by day, stock by supplier, ageing and expiry. Export to a spreadsheet.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="catalog">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Catalog</div>
+      <h2>See every pack at a glance</h2>
+      <p>Categories and pack sizes are set once in Masters. Each product shows the packs it comes in, how many are left and the selling price. Gaps and missing prices stand out.</p>
+      <ul class="ticks">
+        <li>Default pack per category: namkeen 250 g, podi 100 g, beverages 150 g.</li>
+        <li>Product codes and names are made for you, never typed.</li>
+        <li>Set prices and best-before dates later, not while counting a delivery.</li>
+      </ul>
+    </div>
+    <div class="panel grid-mock" role="img" aria-label="The catalog grid: namkeen products with stock and price for each pack size">
+      <div class="tabs"><span class="on">Namkeen</span><span>Sweets</span><span>Podi</span><span>Beverages</span></div>
+      <div class="gm">
+        <div class="h">Product</div><div class="h">100 g</div><div class="h">200 g</div><div class="h">250 g</div>
+        <div class="p">Chekkalu</div><div class="n">—</div><div><span class="c">3 packs<small>₹80</small></span></div><div class="n">—</div>
+        <div class="p">Kara Boondi</div><div class="n">—</div><div class="n">—</div><div><span class="c">17 packs<small>₹100</small></span></div>
+        <div class="p">Minapa Murukku</div><div class="n">—</div><div><span class="c">7 packs<small>₹80</small></span></div><div><span class="c">2 packs<small>₹100</small></span></div>
+        <div class="p">Round Murukku</div><div><span class="c">8 packs<small>₹40</small></span></div><div class="n">—</div><div class="n">—</div>
+        <div class="p">Chakli</div><div class="n">—</div><div class="n">—</div><div><span class="c np">0 packs<small>No price</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="till">
+  <div class="wrap split rev">
+    <div>
+      <div class="eyebrow">Till</div>
+      <h2>A till your staff learn in a minute</h2>
+      <p>Tiles for every product with stock and price. Tap to add, + and − to change, Charge to review, Post to finish. The cart is kept if the phone locks.</p>
+      <ul class="ticks">
+        <li>Search or scan; the right batch is used automatically.</li>
+        <li>A pack without a price asks for one in the cart.</li>
+        <li>Sales assistants sell without seeing costs or profit.</li>
+      </ul>
+    </div>
+    <div class="till" role="img" aria-label="The till: product tiles with price and stock left">
+      <div class="in"><b>Mixture 250g</b><small>9 packs left</small><em>₹100</em></div>
+      <div><b>Chakodi 250g</b><small>4 packs left</small><em>₹100</em></div>
+      <div class="in"><b>Palli Chikki 100g</b><small>12 packs left</small><em>₹40</em></div>
+      <div><b>Sunnundalu 250g</b><small>6 packs left</small><em>₹100</em></div>
+      <div><b>Garlic Murukku 200g</b><small>9 packs left</small><em>₹80</em></div>
+      <div><b>Kobbari Podi 100g</b><small>5 packs left</small><em>₹135</em></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="how">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Getting started</div>
+        <h2>From sign-up to your first sale</h2>
+      </div>
+      <p class="lede">Your shop gets its own address, for example storix.vigantix.in/sri-lakshmi-sweets.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Sign up</h3><p>Your shop’s name, your name, email and a password.</p></li>
+      <li><h3>Confirm your email</h3><p>Click the link we send. We review the shop and email you when it’s ready.</p></li>
+      <li><h3>Set up in minutes</h3><p>A short guide asks what you sell, the usual pack sizes, your suppliers and products.</p></li>
+      <li><h3>Invite your team</h3><p>Add sales assistants by email. They choose their own password.</p></li>
+      <li><h3>Receive and sell</h3><p>Photograph the next delivery’s bill, then sell from the till.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="roles">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Roles</div>
+        <h2>The right screens for each person</h2>
+      </div>
+      <p class="lede">Owners see costs and profit. Assistants sell and receive without the numbers they don’t need.</p>
+    </div>
+    <div class="roles">
+      <div class="role">
+        <h3>Owner / admin</h3>
+        <ul class="ticks">
+          <li>Everything: stock in, till, catalog and masters</li>
+          <li>Costs, profit and every report</li>
+          <li>Write-offs and corrections</li>
+          <li>Invite and remove team logins</li>
+        </ul>
+      </div>
+      <div class="role">
+        <h3>Sales assistant</h3>
+        <ul class="ticks">
+          <li>Sell from the till</li>
+          <li>Receive deliveries</li>
+          <li>Look up stock and prices</li>
+          <li>No costs, profit or settings</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="trust">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="eyebrow">Trust</div>
+        <h2>Your numbers stay right, and stay yours</h2>
+      </div>
+      <p class="lede">Drafts before posts, a full movement history, and a database that belongs to your shop alone.</p>
+    </div>
+    <div class="trust">
+      <div><h3>Checked before it posts</h3><p>Every receipt, sale and write-off is shown as a draft first and only changes stock when you press Post.</p></div>
+      <div><h3>Nothing is overwritten</h3><p>Stock is a record of every movement. Mistakes are reversed with a new entry, so the history always adds up.</p></div>
+      <div><h3>Your own database</h3><p>Each shop’s data is kept in a separate database, backed up every night.</p></div>
+      <div><h3>Confirmed logins</h3><p>Every person signs in with a confirmed email; passwords are stored only as secure hashes.</p></div>
+      <div><h3>AI that only reads</h3><p>The AI reads bill photos and answers questions. It never decides a quantity, a price or a total.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <h2 class="fqh">Questions shopkeepers ask</h2>
+    <div class="fq">
+      <details><summary>Do I need to install anything?</summary><p>No. Storix runs in the browser on any phone, tablet or computer. Add it to the phone’s home screen to open it like an app.</p></details>
+      <details><summary>What if my supplier bills in kilos and I sell packets?</summary><p>Set the pack size once (for example 250 g). A bill for 2 kg is received as 8 packets. If a bill says “1 box”, Storix asks once how many packets are in a box and remembers it.</p></details>
+      <details><summary>Can it read handwritten bills?</summary><p>Clear printed bills read best. Handwritten ones often work; anything Storix isn’t sure of is shown for you to check before anything posts. You can always type or paste a bill instead.</p></details>
+      <details><summary>Do I have to enter prices and expiry while receiving?</summary><p>No. Receive with the cost from the bill; set selling prices and best-before dates later from the catalog. Home reminds you which packs still have no price.</p></details>
+      <details><summary>Can my staff see my profit?</summary><p>Not with a sales assistant login. They can sell, receive stock and look up products, but costs, profit, reports and settings are for admins only.</p></details>
+      <details><summary>What happens to my data?</summary><p>It stays in your shop’s own database, backed up nightly. Bill photos are read once to copy the text and are not kept.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band night cta">
+  <div class="wrap ctag">
+    <div>
+      <h2>Ready for the next delivery?</h2>
+      <p class="lede">Sign up, confirm your email, and we’ll set your shop up.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://storix.vigantix.in/signup">Start your shop</a>
+        <a class="btn ghost" href="https://storix.vigantix.in/">Sign in</a>
+      </div>
+    </div>
+    <div class="bigring" aria-hidden="true"><b>Go</b></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fg">
+      <div>
+        <a class="logo" href="#"><img src="icon.svg" alt="" width="32" height="32"><span>Sto<em>rix</em></span></a>
+        <p>Stock and sales for your shop: photograph the bill, sell from the till, reorder from what moved. A <a href="../index.html">Vigantix</a> product.</p>
+      </div>
+      <div><b>Product</b><a href="#features">Features</a><a href="#catalog">Catalog</a><a href="#till">Till</a><a href="#how">How it works</a></div>
+      <div><b>Shop</b><a href="#roles">Roles</a><a href="#trust">Trust</a><a href="#faq">Questions</a></div>
+      <div><b>More</b><a href="https://storix.vigantix.in/signup">Start your shop</a><a href="https://storix.vigantix.in/">Sign in</a><a href="../index.html">Vigantix home</a><a href="../benchmark/index.html">Benchmark</a></div>
+    </div>
+    <div class="fb"><span>© 2026 Vigantix</span><span>Names and numbers on this page are sample data.</span></div>
+  </div>
+</footer>
+
+<div class="mdock" role="region" aria-label="Get started">
+  <a class="btn ghost" href="https://storix.vigantix.in/">Sign in</a>
+  <a class="btn primary" href="https://storix.vigantix.in/signup">Start your shop</a>
+</div>
+
+
+<script>
+function applyTheme(next) {
+  document.documentElement.dataset.theme = next;
+  var meta = document.getElementById("theme-color");
+  if (meta) meta.content = next === "light" ? "#ffffff" : "#0f1419";
+  try { localStorage.setItem("wl-theme", next); } catch (e) {}
+}
+applyTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+document.getElementById("tog").addEventListener("click", function () {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+
+(function () {
+  var h = location.hostname;
+  if (!/^https?:$/.test(location.protocol) || h === "vigantix.in" || /\.vigantix\.in$/.test(h)) return;
+  document.querySelectorAll('a[href^="https://storix.vigantix.in/"]').forEach(function (a) {
+    a.href = a.getAttribute("href") === "https://storix.vigantix.in/signup" ? "/setup" : "/";
+  });
+})();
+</script>
+</body>
+</html>

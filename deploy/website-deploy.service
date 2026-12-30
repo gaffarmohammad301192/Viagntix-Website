@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy new Vigantix website commits
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+WorkingDirectory=/home/deploy/website
+ExecStart=/home/deploy/website/deploy/auto-deploy.sh
